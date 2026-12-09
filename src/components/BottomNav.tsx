@@ -39,7 +39,7 @@ export function BottomNav() {
   }
 
   return (
-    <nav className="sticky bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-30 shrink-0 safe-area-pb">
+    <nav className="fixed bottom-0 left-0 right-0 z-30 flex shrink-0 items-center justify-around border-t border-slate-200 bg-white px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:absolute">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive =

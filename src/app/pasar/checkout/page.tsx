@@ -4,23 +4,62 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Banknote,
   Building2,
-  Wallet,
   CheckCircle2,
+  Clock3,
+  Copy,
+  Info,
   Loader2,
+  QrCode,
+  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 import { useCartStore, useToastStore } from "@/store/cart-store";
 import { formatRupiah } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
+type PaymentMethod = "cod" | "bank_transfer" | "ewallet";
+
+interface OrderResult {
+  orderNumber: string;
+  paymentMethod: PaymentMethod;
+  paymentCode: string;
+  amount: number;
+}
+
+const PAYMENT_METHOD_OPTIONS: {
+  id: PaymentMethod;
+  label: string;
+  icon: LucideIcon;
+  description: string;
+}[] = [
+  {
+    id: "cod",
+    label: "Bayar di tempat",
+    icon: Banknote,
+    description: "Bayar tunai saat pesanan diterima",
+  },
+  {
+    id: "bank_transfer",
+    label: "Transfer bank / VA",
+    icon: Building2,
+    description: "Kode VA demo akan ditampilkan setelah pesanan dibuat",
+  },
+  {
+    id: "ewallet",
+    label: "QRIS / dompet digital",
+    icon: Wallet,
+    description: "QR pembayaran tersedia setelah gateway terhubung",
+  },
+];
+
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCartStore();
   const showToast = useToastStore((s) => s.showToast);
 
-  const [paymentMethod, setPaymentMethod] = useState<
-    "cod" | "bank_transfer" | "ewallet"
-  >("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [note, setNote] = useState("");
   const [delivery, setDelivery] = useState({
     deliveryMethod: "courier" as "pickup" | "courier",
@@ -28,7 +67,8 @@ export default function CheckoutPage() {
     shippingCost: 5000,
   });
   const [loading, setLoading] = useState(false);
-  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+  const [orderResult, setOrderResult] = useState<OrderResult | null>(null);
+  const [copiedPaymentCode, setCopiedPaymentCode] = useState(false);
 
   useEffect(() => {
     const raw = sessionStorage.getItem("checkout_delivery");
@@ -54,7 +94,6 @@ export default function CheckoutPage() {
 
       if (!user) {
         showToast("Sesi berakhir, silakan login ulang", "error");
-        setLoading(false);
         return;
       }
 
@@ -82,11 +121,17 @@ export default function CheckoutPage() {
         .select("id, order_number")
         .single();
 
-      if (orderErr || !order) {
-        showToast(orderErr?.message || "Gagal membuat pesanan", "error");
-        setLoading(false);
-        return;
-      }
+      if (orderErr) throw orderErr;
+      if (!order) throw new Error("Pesanan tidak menerima konfirmasi.");
+
+      const codeSuffix =
+        order.order_number.split("-").pop() || order.id.slice(0, 8);
+      const paymentCode =
+        paymentMethod === "bank_transfer"
+          ? `DEMO-VA-${codeSuffix}`
+          : paymentMethod === "ewallet"
+          ? `DEMO-QR-${codeSuffix}`
+          : `COD-${codeSuffix}`;
 
       const orderItemsPayload = items.map((i) => ({
         order_id: order.id,
@@ -98,63 +143,188 @@ export default function CheckoutPage() {
         subtotal: i.price * i.quantity,
       }));
 
-      await supabase.from("order_items").insert(orderItemsPayload);
-      await supabase.from("payments").insert({
+      const { error: orderItemsError } = await supabase
+        .from("order_items")
+        .insert(orderItemsPayload);
+      if (orderItemsError) throw orderItemsError;
+
+      const { error: paymentError } = await supabase.from("payments").insert({
         order_id: order.id,
         payment_method: paymentMethod,
         amount: totalAmount,
         status: "pending",
-        payment_code:
-          paymentMethod === "bank_transfer"
-            ? "VA-880812345678"
-            : paymentMethod === "ewallet"
-            ? "QRIS-DESA-01"
-            : "COD",
+        payment_code: paymentCode,
       });
+      if (paymentError) throw paymentError;
 
       clearCart();
-      setOrderSuccess(order.order_number);
-      showToast("Pesanan berhasil dibuat!", "success");
-    } catch {
-      showToast("Terjadi kesalahan sistem", "error");
+      setOrderResult({
+        orderNumber: order.order_number,
+        paymentMethod,
+        paymentCode,
+        amount: totalAmount,
+      });
+      showToast(
+        paymentMethod === "cod"
+          ? "Pesanan dibuat. Pembayaran dilakukan saat barang diterima."
+          : "Pesanan dibuat dan menunggu pembayaran.",
+        paymentMethod === "cod" ? "success" : "info"
+      );
+    } catch (error) {
+      const detail =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" &&
+              error !== null &&
+              "message" in error &&
+              typeof error.message === "string"
+            ? error.message
+            : "Kesalahan tidak diketahui";
+      showToast(`Pesanan belum dapat diproses: ${detail}`, "error");
     } finally {
       setLoading(false);
     }
   };
 
-  if (orderSuccess) {
-    return (
-      <div className="flex-1 flex flex-col bg-white p-6 items-center justify-center text-center">
-        <div className="w-44 h-44 rounded-2xl overflow-hidden mb-4 flex items-center justify-center">
-          <img
-            src="/images/success-order.jpg"
-            alt="Pesanan Berhasil"
-            className="w-full h-full object-contain"
-          />
-        </div>
-        <h1 className="text-lg font-bold text-slate-900">
-          Pesanan Berhasil Dibuat!
-        </h1>
-        <p className="text-xs font-semibold text-[#122E53] mt-1">
-          No. Pesanan: {orderSuccess}
-        </p>
-        <p className="text-xs text-slate-500 mt-2 leading-relaxed max-w-[280px]">
-          Pesanan Anda sedang diproses oleh penjual dan kurir desa akan segera
-          mengantarkannya. Anda dapat memantau status di menu Riwayat Belanja.
-        </p>
+  const handleCopyPaymentCode = async () => {
+    if (!orderResult) return;
+    try {
+      await navigator.clipboard.writeText(orderResult.paymentCode);
+      setCopiedPaymentCode(true);
+      window.setTimeout(() => setCopiedPaymentCode(false), 2000);
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : "Clipboard tidak tersedia.";
+      showToast(`Kode pembayaran gagal disalin: ${detail}`, "error");
+    }
+  };
 
-        <div className="w-full space-y-2.5 mt-8">
+  if (orderResult) {
+    const isOnlinePayment = orderResult.paymentMethod !== "cod";
+
+    return (
+      <div className="flex min-h-full flex-col bg-[#F6F8FC] px-4 pb-5 pt-6">
+        <div className="rounded-[26px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] p-5 text-white shadow-[0_12px_30px_rgba(16,42,76,0.18)]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+            {isOnlinePayment ? (
+              <Clock3 className="h-7 w-7" />
+            ) : (
+              <CheckCircle2 className="h-7 w-7" />
+            )}
+          </div>
+          <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
+            {isOnlinePayment ? "Menunggu pembayaran" : "Pesanan tercatat"}
+          </p>
+          <h1 className="mt-1 text-xl font-extrabold tracking-tight">
+            {isOnlinePayment ? "Selesaikan pembayaran" : "Pesanan dibuat"}
+          </h1>
+          <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
+            Nomor pesanan{" "}
+            <span className="font-bold text-white">
+              {orderResult.orderNumber}
+            </span>
+          </p>
+        </div>
+
+        {isOnlinePayment ? (
+          <section className="mt-4 rounded-[24px] border border-slate-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,35,60,0.06)]">
+            {orderResult.paymentMethod === "bank_transfer" ? (
+              <>
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  Kode virtual account simulasi
+                </p>
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl border border-dashed border-[#8EBDB7] bg-[#F0F8F6] px-3 py-3">
+                  <code className="min-w-0 break-all text-sm font-extrabold tracking-[0.08em] text-[#17436A]">
+                    {orderResult.paymentCode}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyPaymentCode}
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#17436A] px-3 text-[10px] font-bold text-white"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    {copiedPaymentCode ? "Tersalin" : "Salin"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  Pembayaran QR simulasi
+                </p>
+                <div className="mt-3 flex flex-col items-center rounded-2xl bg-[#F6F8FC] px-4 py-5 text-center">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white text-slate-400">
+                    <QrCode className="h-14 w-14" />
+                  </div>
+                  <p className="mt-3 text-[11px] font-bold text-slate-800">
+                    QR pembayaran belum tersedia
+                  </p>
+                  <p className="mt-1 max-w-[240px] text-[10px] leading-relaxed text-slate-500">
+                    QRIS yang bisa dipindai baru tersedia setelah payment
+                    gateway dihubungkan.
+                  </p>
+                </div>
+                <div className="mt-3 rounded-xl bg-[#F0F8F6] px-3 py-2.5">
+                  <p className="text-[9px] font-semibold text-slate-500">
+                    Referensi demo
+                  </p>
+                  <code className="mt-1 block break-all text-xs font-bold text-[#17436A]">
+                    {orderResult.paymentCode}
+                  </code>
+                </div>
+              </>
+            )}
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3">
+              <p className="text-[10px] font-extrabold text-amber-900">
+                Mode demo — belum terhubung ke bank atau QRIS
+              </p>
+              <p className="mt-1 text-[10px] leading-relaxed text-amber-800">
+                Kode ini hanya referensi uji coba, bukan nomor rekening dan
+                tidak dapat digunakan untuk membayar. Status pesanan tetap
+                menunggu pembayaran.
+              </p>
+            </div>
+          </section>
+        ) : (
+          <section className="mt-4 rounded-[24px] border border-slate-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,35,60,0.06)]">
+            <p className="text-xs font-bold text-slate-900">
+              Pembayaran di tempat
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+              Siapkan pembayaran tunai sebesar {formatRupiah(orderResult.amount)}
+              saat pesanan diterima.
+            </p>
+          </section>
+        )}
+
+        <section className="mt-4 rounded-[24px] border border-slate-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,35,60,0.05)]">
+          <div className="flex items-center justify-between text-[11px] text-slate-500">
+            <span>Status pembayaran</span>
+            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-bold text-amber-700">
+              {isOnlinePayment ? "Menunggu pembayaran" : "Bayar di tempat"}
+            </span>
+          </div>
+          <div className="mt-3 flex items-end justify-between border-t border-slate-100 pt-3">
+            <span className="text-xs font-bold text-slate-700">Total pesanan</span>
+            <span className="text-lg font-extrabold text-[#17436A]">
+              {formatRupiah(orderResult.amount)}
+            </span>
+          </div>
+        </section>
+
+        <div className="mt-auto space-y-2 pt-5">
           <Link
             href="/profil/pesanan"
-            className="block w-full py-3 bg-[#122E53] text-white text-xs font-bold rounded-xl"
+            className="flex w-full items-center justify-between rounded-2xl bg-[#17436A] px-4 py-3.5 text-xs font-bold text-white shadow-lg shadow-blue-950/15"
           >
-            Pantau Status Pesanan
+            Lihat status pesanan
+            <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href="/"
-            className="block w-full py-3 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl"
+            href="/pasar"
+            className="block w-full rounded-2xl border border-slate-200 bg-white py-3 text-center text-xs font-bold text-slate-700"
           >
-            Kembali ke Beranda
+            Kembali ke Pasar Desa
           </Link>
         </div>
       </div>
@@ -162,90 +332,127 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      <div className="bg-white text-slate-900 border-b border-slate-200 px-4 py-3.5 flex items-center gap-3">
+    <div className="flex min-h-full flex-col bg-[#F6F8FC]">
+      <header className="sticky top-0 z-20 rounded-b-[26px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 py-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.16)]">
+        <div className="flex items-center gap-3">
         <Link
           href="/pasar/keranjang"
-          className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-[#122E53]"
+          aria-label="Kembali ke keranjang"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="text-base font-bold">Metode Pembayaran</h1>
-      </div>
+        <div className="min-w-0">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
+            Langkah terakhir
+          </p>
+          <h1 className="mt-0.5 text-xl font-extrabold tracking-tight">
+            Pembayaran
+          </h1>
+          <p className="mt-1 text-[10px] text-blue-50/80">
+            Pilih metode yang paling nyaman untukmu
+          </p>
+        </div>
+        </div>
+      </header>
 
-      <div className="flex-1 p-4 space-y-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          {[
-            {
-              id: "cod",
-              label: "Bayar di Tempat (COD)",
-              icon: Banknote,
-              desc: "Bayar tunai saat barang diterima",
-            },
-            {
-              id: "bank_transfer",
-              label: "Transfer Bank / VA",
-              icon: Building2,
-              desc: "BRI / BNI / Mandiri Virtual Account",
-            },
-            {
-              id: "ewallet",
-              label: "Dompet Digital",
-              icon: Wallet,
-              desc: "QRIS / GoPay / OVO / DANA",
-            },
-          ].map((m) => {
-            const Icon = m.icon;
-            const active = paymentMethod === m.id;
+      <div className="flex-1 space-y-4 px-4 pb-5 pt-4">
+        <section className="rounded-[22px] border border-slate-100 bg-white p-4 shadow-[0_7px_22px_rgba(15,35,60,0.05)]">
+          <div className="mb-3">
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Metode pembayaran
+            </h2>
+            <p className="mt-0.5 text-[10px] text-slate-500">
+              Kode pembayaran akan ditampilkan setelah pesanan dibuat
+            </p>
+          </div>
+          <div className="space-y-2">
+            {PAYMENT_METHOD_OPTIONS.map((method) => {
+            const Icon = method.icon;
+            const active = paymentMethod === method.id;
             return (
               <label
-                key={m.id}
-                onClick={() => setPaymentMethod(m.id as any)}
-                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer ${
+                key={method.id}
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${
                   active
-                    ? "border-[#122E53] bg-blue-50/40"
-                    : "border-slate-200"
+                    ? "border-[#4C9690] bg-[#F0F8F6] shadow-sm"
+                    : "border-slate-200 bg-white hover:bg-slate-50"
                 }`}
               >
                 <input
                   type="radio"
                   checked={active}
-                  onChange={() => setPaymentMethod(m.id as any)}
-                  className="accent-[#122E53]"
+                  onChange={() => setPaymentMethod(method.id)}
+                  className="accent-[#247C79]"
                 />
-                <Icon className="w-4 h-4 text-[#122E53]" />
-                <div>
-                  <p className="text-xs font-bold text-slate-900">{m.label}</p>
-                  <p className="text-[10px] text-slate-500">{m.desc}</p>
-                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#247C79] shadow-sm">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-bold text-slate-900">
+                    {method.label}
+                  </span>
+                  <span className="mt-0.5 block text-[9px] leading-relaxed text-slate-500">
+                    {method.description}
+                  </span>
+                </span>
+                <span
+                  className={`h-4 w-4 shrink-0 rounded-full border ${
+                    active
+                      ? "border-[5px] border-[#247C79] bg-white"
+                      : "border-slate-300 bg-white"
+                  }`}
+                />
               </label>
             );
-          })}
-        </div>
+            })}
+          </div>
+        </section>
 
-        {/* Summary */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
-          <h2 className="font-bold text-slate-900 mb-1">Ringkasan Pemesanan</h2>
-          <div className="flex justify-between text-slate-600">
-            <span>Item ({items.length})</span>
-            <span className="font-semibold text-slate-900">
-              {formatRupiah(subtotal())}
-            </span>
+        {paymentMethod !== "cod" && (
+          <div className="flex gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <p className="text-[10px] leading-relaxed text-amber-900">
+              Mode demo: pesanan akan menunggu pembayaran. Nomor VA/QR yang
+              ditampilkan hanya referensi simulasi dan belum dapat digunakan
+              untuk membayar.
+            </p>
           </div>
-          <div className="flex justify-between text-slate-600">
-            <span>Pengiriman</span>
-            <span className="font-semibold text-slate-900">
-              {formatRupiah(delivery.shippingCost)}
-            </span>
-          </div>
-          <div className="flex justify-between pt-2 border-t border-slate-100 text-sm font-bold text-[#122E53]">
-            <span>Total</span>
-            <span>{formatRupiah(totalAmount)}</span>
-          </div>
-        </div>
+        )}
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <label className="block text-xs font-bold text-slate-900 mb-1.5">
+        <section className="rounded-[22px] border border-slate-100 bg-white p-4 shadow-[0_7px_22px_rgba(15,35,60,0.05)]">
+          <h2 className="mb-3 text-sm font-extrabold text-slate-900">
+            Ringkasan pesanan
+          </h2>
+          <div className="space-y-2.5 text-[11px]">
+            <div className="flex justify-between text-slate-500">
+              <span>
+                Barang (
+                {items.reduce((count, item) => count + item.quantity, 0)})
+              </span>
+              <span className="font-semibold text-slate-800">
+                {formatRupiah(subtotal())}
+              </span>
+            </div>
+            <div className="flex justify-between text-slate-500">
+              <span>Pengiriman</span>
+              <span className="font-semibold text-slate-800">
+                {delivery.shippingCost === 0
+                  ? "Gratis"
+                  : formatRupiah(delivery.shippingCost)}
+              </span>
+            </div>
+            <div className="flex items-end justify-between border-t border-dashed border-slate-200 pt-3">
+              <span className="font-bold text-slate-700">Total pembayaran</span>
+              <span className="text-lg font-extrabold text-[#17436A]">
+                {formatRupiah(totalAmount)}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-[22px] border border-slate-100 bg-white p-4 shadow-[0_7px_22px_rgba(15,35,60,0.04)]">
+          <label className="mb-2 block text-[11px] font-bold text-slate-800">
             Catatan untuk penjual
           </label>
           <textarea
@@ -253,18 +460,33 @@ export default function CheckoutPage() {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Catatan opsional untuk penjual atau kurir..."
-            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-[#122E53]"
+            className="w-full resize-none rounded-xl border border-slate-200 bg-[#F6F8FC] px-3 py-2.5 text-[10px] leading-relaxed outline-none transition focus:border-[#4C9690] focus:ring-2 focus:ring-emerald-100"
           />
-        </div>
+        </section>
 
-        <button
-          onClick={handleConfirmOrder}
-          disabled={loading || items.length === 0}
-          className="w-full py-3.5 bg-[#122E53] hover:bg-[#1B3D68] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 disabled:opacity-60"
-        >
-          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-          Konfirmasi & Pesan Sekarang
-        </button>
+        <div className="sticky bottom-0 -mx-4 border-t border-slate-200/80 bg-[#F6F8FC]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+          <button
+            onClick={handleConfirmOrder}
+            disabled={loading || items.length === 0}
+            className="flex w-full items-center justify-between rounded-2xl bg-[#17436A] px-4 py-3.5 text-left text-white shadow-lg shadow-blue-950/15 transition hover:bg-[#20587B] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span>
+              <span className="block text-xs font-bold">
+                {loading ? "Memproses pesanan..." : "Buat pesanan"}
+              </span>
+              <span className="mt-0.5 block text-[9px] text-blue-100/80">
+                {formatRupiah(totalAmount)}
+              </span>
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-4 w-4" />
+              )}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );

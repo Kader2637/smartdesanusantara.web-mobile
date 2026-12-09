@@ -4,29 +4,30 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { Wifi, Battery, Signal } from "lucide-react";
 
-const LIGHT_STATUS_ROUTES = [
+const HIDE_BOTTOM_NAV_ROUTES = [
   "/login",
+  "/register",
+  "/forgot-password",
   "/pasar/keranjang",
   "/pasar/checkout",
 ];
 
 export function IPhoneFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isProductDetail =
-    pathname.startsWith("/pasar/") &&
-    !pathname.startsWith("/pasar/keranjang") &&
-    !pathname.startsWith("/pasar/checkout");
-
-  const isLightStatus =
-    LIGHT_STATUS_ROUTES.some((r) => pathname.startsWith(r)) || isProductDetail;
-
-  const statusBg = pathname.startsWith("/login")
-    ? "bg-[#DCEEFF] text-slate-900"
-    : isProductDetail
-    ? "bg-[#DCEAF7] text-slate-900"
-    : isLightStatus
-    ? "bg-white text-slate-900"
-    : "bg-[#122E53] text-white";
+  const hasBottomNav = !HIDE_BOTTOM_NAV_ROUTES.some((route) =>
+    pathname.startsWith(route)
+  );
+  const isLogin = pathname.startsWith("/login");
+  const statusBg = isLogin
+    ? "bg-transparent text-slate-900"
+    : "bg-[#102A4C] text-white";
+  const loginBackgroundStyle = isLogin
+    ? {
+        backgroundImage: 'url("/images/bg.png")',
+        backgroundPosition: "top center",
+        backgroundSize: "100% auto",
+      }
+    : undefined;
 
   return (
     <div className="min-h-dvh w-full bg-[#E5E9F0] md:flex md:items-center md:justify-center md:py-6 md:px-4">
@@ -39,16 +40,17 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
         <div className="hidden md:block absolute -right-[3px] top-[190px] w-[3px] h-[76px] bg-[#2c2c2e] rounded-r-sm" />
 
         {/* Screen Container */}
-        <div className="w-full min-h-dvh md:min-h-0 md:h-full bg-[#F8FAFC] md:rounded-[43px] overflow-hidden relative flex flex-col">
+        <div className="w-full h-dvh md:min-h-0 md:h-full bg-[#F8FAFC] md:bg-[#161618] md:rounded-[43px] overflow-hidden relative flex flex-col">
           {/* Adaptive iOS Status Bar + Dynamic Island (Desktop) */}
           <div
             className={`hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 shrink-0 z-40 select-none transition-colors ${statusBg}`}
+            style={loginBackgroundStyle}
           >
             <span className="text-[13px] font-semibold tracking-tight w-12">
               9:41
             </span>
             {/* Dynamic Island */}
-            <div className="w-[106px] h-[28px] bg-black rounded-full flex items-center justify-end pr-2.5 shadow-inner">
+            <div className="w-[106px] h-[28px] bg-black rounded-full flex items-center justify-end pr-2.5">
               <div className="w-2.5 h-2.5 rounded-full bg-[#1a1a2e] ring-1 ring-slate-800" />
             </div>
             <div className="flex items-center gap-1.5 w-12 justify-end">
@@ -58,8 +60,20 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
+          <div
+            aria-hidden="true"
+            className={`md:hidden h-[env(safe-area-inset-top)] w-full shrink-0 ${statusBg}`}
+            style={loginBackgroundStyle}
+          />
+
           {/* App Content */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden relative flex flex-col no-scrollbar">
+          <div
+            className={`min-h-0 flex-1 overflow-hidden relative flex flex-col bg-[#F8FAFC] no-scrollbar ${
+              hasBottomNav
+                ? "pb-[calc(4rem+env(safe-area-inset-bottom))]"
+                : ""
+            }`}
+          >
             {children}
           </div>
 

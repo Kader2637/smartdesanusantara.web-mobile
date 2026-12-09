@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { IPhoneFrame } from "@/components/IPhoneFrame";
@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description: "Layanan digital terpadu masyarakat Desa Nusantara",
 };
 
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#102A4C",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -22,7 +27,9 @@ export default function RootLayout({
       <body className="antialiased">
         <IPhoneFrame>
           <ToastContainer />
-          <main className="flex-1 flex flex-col">{children}</main>
+          <main className="min-h-0 flex-1 flex flex-col overflow-y-auto overflow-x-hidden no-scrollbar">
+            {children}
+          </main>
           <BottomNav />
         </IPhoneFrame>
       </body>

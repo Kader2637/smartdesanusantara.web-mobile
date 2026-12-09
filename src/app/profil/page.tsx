@@ -16,11 +16,24 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
 
+interface ProfileData {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  address: string | null;
+  rt: string | null;
+  rw: string | null;
+  dusun: string | null;
+  nik: string | null;
+  email: string | null;
+  is_verified: boolean;
+}
+
 export default function ProfilPage() {
   const router = useRouter();
   const showToast = useToastStore((s) => s.showToast);
 
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -95,49 +108,70 @@ export default function ProfilPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      <div className="bg-[#122E53] text-white px-5 pt-6 pb-8 rounded-b-[28px]">
-        <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-full bg-white/15 border border-white/25 flex items-center justify-center">
-            <User className="w-7 h-7" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-base font-bold truncate">
-              {profile?.full_name || "Warga Desa"}
-            </h1>
-            <p className="text-xs text-blue-100/80">
-              NIK: {profile?.nik || "-"}
-            </p>
-            <span className="inline-block mt-1 px-2 py-0.5 bg-emerald-500/20 text-emerald-200 text-[10px] font-semibold rounded-full">
-              {profile?.is_verified ? "Akun Terverifikasi" : "Warga Terdaftar"}
-            </span>
+    <div className="flex-1 flex flex-col bg-[#F4F7FB]">
+      <div className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-[#102A4C] via-[#153A66] to-[#0F766E] px-5 pb-8 pt-5 text-white shadow-lg shadow-[#102A4C]/15">
+        <div aria-hidden="true" className="absolute -right-10 -top-14 h-44 w-44 rounded-full border-[24px] border-white/5" />
+        <div aria-hidden="true" className="absolute -bottom-16 right-16 h-36 w-36 rounded-full bg-white/5 blur-2xl" />
+        <div className="relative">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-100/80">
+            Akun warga
+          </p>
+          <h1 className="mt-1 text-xl font-extrabold tracking-tight">
+            Profil Saya
+          </h1>
+          <p className="mt-1 text-xs text-blue-100/80">
+            Kelola informasi dan aktivitas Anda
+          </p>
+
+          <div className="mt-5 flex items-center gap-3.5 rounded-[22px] border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-inner">
+              <User className="h-7 w-7" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-base font-bold">
+                {profile?.full_name || "Warga Desa"}
+              </h2>
+              <p className="mt-0.5 truncate text-[11px] text-blue-100/80">
+                NIK: {profile?.nik || "-"}
+              </p>
+              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-100">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                {profile?.is_verified ? "Akun terverifikasi" : "Warga terdaftar"}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="p-4 space-y-4">
+      <div className="space-y-4 px-4 py-5">
         {/* Quick Links */}
-        <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+        <div className="overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-sm shadow-slate-200/60 divide-y divide-slate-100">
           <Link
             href="/profil/pesanan"
-            className="flex items-center justify-between p-4 hover:bg-slate-50"
+            className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-slate-50"
           >
             <div className="flex items-center gap-3">
-              <ShoppingBag className="w-4 h-4 text-[#122E53]" />
-              <span className="text-xs font-semibold text-slate-800">
-                Riwayat Transaksi & Pesanan
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <ShoppingBag className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-xs font-bold text-slate-800">Transaksi & Pesanan</span>
+                <span className="mt-0.5 block text-[10px] text-slate-500">Lihat riwayat belanja Anda</span>
               </span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </Link>
           <Link
             href="/surat"
-            className="flex items-center justify-between p-4 hover:bg-slate-50"
+            className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-slate-50"
           >
             <div className="flex items-center gap-3">
-              <FileText className="w-4 h-4 text-[#122E53]" />
-              <span className="text-xs font-semibold text-slate-800">
-                Riwayat Pengajuan Surat
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+                <FileText className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-xs font-bold text-slate-800">Pengajuan Surat</span>
+                <span className="mt-0.5 block text-[10px] text-slate-500">Pantau status surat desa</span>
               </span>
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -145,15 +179,17 @@ export default function ProfilPage() {
         </div>
 
         {/* Data Diri & Alamat */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#122E53]" />
-              Data Diri & Alamat
+        <div className="rounded-[24px] border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/60">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                <MapPin className="h-4 w-4" />
+              </span>
+              Data diri & alamat
             </h2>
             <button
               onClick={() => setEditing(!editing)}
-              className="text-xs font-semibold text-[#122E53] hover:underline"
+              className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-[#122E53] transition-colors hover:bg-slate-200"
             >
               {editing ? "Batal" : "Edit Profil"}
             </button>
@@ -170,7 +206,7 @@ export default function ProfilPage() {
                   onChange={(e) =>
                     setForm({ ...form, full_name: e.target.value })
                   }
-                  className="w-full mt-1 px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
               </div>
               <div>
@@ -180,7 +216,7 @@ export default function ProfilPage() {
                 <input
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
               </div>
               <div>
@@ -192,7 +228,7 @@ export default function ProfilPage() {
                   onChange={(e) =>
                     setForm({ ...form, address: e.target.value })
                   }
-                  className="w-full mt-1 px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -200,25 +236,25 @@ export default function ProfilPage() {
                   placeholder="RT"
                   value={form.rt}
                   onChange={(e) => setForm({ ...form, rt: e.target.value })}
-                  className="px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
                 <input
                   placeholder="RW"
                   value={form.rw}
                   onChange={(e) => setForm({ ...form, rw: e.target.value })}
-                  className="px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
                 <input
                   placeholder="Dusun"
                   value={form.dusun}
                   onChange={(e) => setForm({ ...form, dusun: e.target.value })}
-                  className="px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs outline-none transition focus:border-[#122E53] focus:bg-white focus:ring-2 focus:ring-[#122E53]/10"
                 />
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full py-2.5 bg-[#122E53] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#122E53] py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#1B3D68] disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -229,39 +265,31 @@ export default function ProfilPage() {
               </button>
             </form>
           ) : (
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Email</span>
-                <span className="font-medium text-slate-900">
-                  {profile?.email || "-"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Telepon</span>
-                <span className="font-medium text-slate-900">
-                  {profile?.phone || "-"}
-                </span>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Alamat</span>
-                <span className="font-medium text-slate-900 text-right">
-                  {profile?.address || "-"}{" "}
-                  {profile?.rt ? `RT ${profile.rt}/RW ${profile.rw}` : ""}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Dusun</span>
-                <span className="font-medium text-slate-900">
-                  {profile?.dusun || "-"}
-                </span>
-              </div>
+            <div className="divide-y divide-slate-100">
+              {[
+                ["Email", profile?.email],
+                ["Telepon", profile?.phone],
+                ["Alamat", profile?.address],
+                [
+                  "RT / RW",
+                  profile?.rt ? `RT ${profile.rt} / RW ${profile.rw || "-"}` : null,
+                ],
+                ["Dusun", profile?.dusun],
+              ].map(([label, value]) => (
+                <div key={label} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <span className="text-[11px] text-slate-500">{label}</span>
+                  <span className="max-w-[65%] break-words text-right text-xs font-semibold text-slate-800">
+                    {value || "-"}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>
 
         <button
           onClick={handleLogout}
-          className="w-full py-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-red-100 bg-white py-3.5 text-xs font-bold text-red-600 shadow-sm transition-colors hover:bg-red-50"
         >
           <LogOut className="w-4 h-4" />
           Keluar dari Akun

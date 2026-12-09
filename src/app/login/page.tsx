@@ -107,12 +107,12 @@ export default function LoginPage() {
         <img
           src="/images/bg.png"
           alt=""
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
         />
       </div>
 
       {/* Bottom White Card */}
-      <div className="relative z-10 bg-white rounded-t-[30px] px-6 pt-6 pb-6 shadow-[0_-10px_30px_rgba(18,46,83,0.14)]">
+      <div className="relative z-10 bg-white rounded-t-[30px] px-6 pt-12 pb-6 shadow-[0_-10px_30px_rgba(18,46,83,0.14)]">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <div>
             <label className="block text-xs font-semibold text-slate-800 mb-1">

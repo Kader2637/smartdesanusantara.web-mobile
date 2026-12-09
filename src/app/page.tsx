@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   FileText,
@@ -39,6 +39,7 @@ export default function BerandaPage() {
     { id: string; title: string; subtitle: string | null; image_url: string | null }[]
   >([]);
   const [activeBanner, setActiveBanner] = useState(0);
+  const bannerSwipeStartX = useRef<number | null>(null);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
@@ -146,25 +147,34 @@ export default function BerandaPage() {
 
   // Matches Reference Image 7 Colorful Circular Icons
   const quickServices = [
-    { label: "Surat Online", href: "/surat", icon: FileText, bg: "bg-[#1E4E8C]" },
-    { label: "Pasar Desa", href: "/pasar", icon: ShoppingBag, bg: "bg-[#F59E0B]" },
-    { label: "Kabar Desa", href: "/berita", icon: Newspaper, bg: "bg-[#2E8B57]" },
-    { label: "Aspirasi", href: "/aspirasi", icon: Megaphone, bg: "bg-[#7C3AED]" },
-    { label: "Lacak Surat", href: "/surat/lacak", icon: SearchCheck, bg: "bg-[#0EA5E9]" },
-    { label: "Darurat", href: "#darurat", icon: Siren, bg: "bg-[#DC2626]", isEmergency: true },
+    { label: "Surat Online", href: "/surat", icon: FileText, bg: "from-[#3B82C4] to-[#1E4E8C]" },
+    { label: "Pasar Desa", href: "/pasar", icon: ShoppingBag, bg: "from-[#FBBF24] to-[#E8790C]" },
+    { label: "Kabar Desa", href: "/berita", icon: Newspaper, bg: "from-[#4CAF78] to-[#23734A]" },
+    { label: "Aspirasi", href: "/aspirasi", icon: Megaphone, bg: "from-[#A66AF4] to-[#6D35CF]" },
+    { label: "Lacak Surat", href: "/surat/lacak", icon: SearchCheck, bg: "from-[#38BDF8] to-[#087BB8]" },
+    { label: "Darurat", href: "#darurat", icon: Siren, bg: "from-[#F87171] to-[#C81E2B]", isEmergency: true },
   ];
 
-  const currentBanner = banners[activeBanner] || {
-    title: "Berita & Pengumuman Digital",
-    subtitle: "Informasi resmi dan layanan lengkap untuk warga Desa Nusantara",
-    image_url:
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80",
-  };
+  const bannerSlides = [
+    {
+      id: "featured-market",
+      title: "Belanja Produk UMKM Desa",
+      subtitle: "Dukung usaha lokal, belanja mudah dari warga desa.",
+      image_url: "/images/cat-makanan.jpg",
+      href: "/pasar",
+      label: "PASAR DESA",
+    },
+    ...banners.map((banner) => ({
+      ...banner,
+      href: "/berita",
+      label: "KABAR DESA",
+    })),
+  ];
+  const currentBanner = bannerSlides[activeBanner] ?? bannerSlides[0];
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      {/* Navy Header */}
-      <div className="bg-[#122E53] text-white px-5 pt-4 pb-6 rounded-b-[26px] shadow-md">
+    <div className="flex-1 flex flex-col bg-[#F4F7FB]">
+      <div className="bg-gradient-to-br from-[#102A4C] via-[#153A66] to-[#0F766E] text-white px-5 pt-4 pb-6 rounded-b-[30px] shadow-lg shadow-[#102A4C]/15">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-base font-bold tracking-tight">
@@ -185,40 +195,76 @@ export default function BerandaPage() {
           </Link>
         </div>
 
-        {/* Village Banner Card */}
+        {/* Featured Carousel */}
         <div className="mt-4">
-          <div className="relative rounded-2xl overflow-hidden bg-[#143D2B] border border-white/15 shadow-md h-32 flex flex-col justify-end p-4">
+          <div
+            className="group relative h-40 touch-pan-y select-none overflow-hidden rounded-[22px] border border-white/20 bg-[#102644] p-4 shadow-lg"
+            onPointerDown={(event) => {
+              bannerSwipeStartX.current = event.clientX;
+            }}
+            onPointerUp={(event) => {
+              const startX = bannerSwipeStartX.current;
+              bannerSwipeStartX.current = null;
+              if (startX === null || Math.abs(event.clientX - startX) < 40) return;
+
+              const direction = event.clientX < startX ? 1 : -1;
+              setActiveBanner(
+                (current) =>
+                  (current + direction + bannerSlides.length) % bannerSlides.length
+              );
+            }}
+            onPointerCancel={() => {
+              bannerSwipeStartX.current = null;
+            }}
+          >
             <img
-              src={
-                currentBanner.image_url ||
-                "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80"
-              }
-              alt={currentBanner.title}
-              className="absolute inset-0 w-full h-full object-cover opacity-65"
+              src={currentBanner.image_url || "/images/bg.png"}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-            <div className="relative z-10">
-              <p className="text-xs font-bold leading-snug text-white">
-                {currentBanner.title}
-              </p>
-              {currentBanner.subtitle && (
-                <p className="text-[10px] text-white/90 mt-0.5 line-clamp-2">
-                  {currentBanner.subtitle}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B1E35]/95 via-[#0B1E35]/70 to-[#0B1E35]/15" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/35 to-transparent" />
+
+            <div className="relative z-10 flex h-full flex-col items-start justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-white backdrop-blur-sm">
+                <ShoppingBag className="h-3 w-3" />
+                {currentBanner.label}
+              </span>
+              <div className="w-full">
+                <p className="max-w-[230px] text-base font-extrabold leading-tight text-white">
+                  {currentBanner.title}
                 </p>
-              )}
+                {currentBanner.subtitle && (
+                  <p className="mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/85 line-clamp-1">
+                    {currentBanner.subtitle}
+                  </p>
+                )}
+                <Link
+                  href={currentBanner.href}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onPointerUp={(event) => event.stopPropagation()}
+                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#122E53] shadow-sm transition-colors hover:bg-blue-50"
+                >
+                  {activeBanner === 0 ? "Belanja sekarang" : "Lihat info"}
+                  <ChevronRight className="h-3 w-3" />
+                </Link>
+              </div>
             </div>
           </div>
 
           {/* Pagination Dots */}
           <div className="flex items-center justify-center gap-1.5 mt-2.5">
-            {(banners.length > 0 ? banners : [0, 1, 2]).map((_, idx) => (
+            {bannerSlides.map((banner, idx) => (
               <button
-                key={idx}
-                onClick={() => setActiveBanner(idx % Math.max(1, banners.length))}
+                key={banner.id}
+                type="button"
+                aria-label={`Tampilkan slide ${idx + 1}`}
+                aria-current={activeBanner === idx ? "true" : undefined}
+                onClick={() => setActiveBanner(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   activeBanner === idx
-                    ? "w-5 bg-white"
-                    : "w-1.5 bg-white/40"
+                    ? "w-6 bg-white"
+                    : "w-1.5 bg-white/40 hover:bg-white/70"
                 }`}
               />
             ))}
@@ -227,50 +273,62 @@ export default function BerandaPage() {
       </div>
 
       {/* Main Content */}
-      <div className="px-5 py-5 space-y-6">
-        {/* 6 Colorful Circular Quick Services */}
-        <div className="grid grid-cols-3 gap-y-5 gap-x-3">
-          {quickServices.map((item) => {
-            const Icon = item.icon;
-            if (item.isEmergency) {
-              return (
-                <button
-                  key={item.label}
-                  onClick={() => setEmergencyOpen(true)}
-                  className="flex flex-col items-center gap-2 group"
-                >
-                  <div
-                    className={`w-14 h-14 rounded-full ${item.bg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}
+      <div className="px-4 py-5 space-y-5">
+        <section className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Layanan Desa</h2>
+              <p className="mt-0.5 text-[10px] text-slate-500">
+                Akses kebutuhan warga dengan cepat
+              </p>
+            </div>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
+              6 layanan
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-x-2 gap-y-5">
+            {quickServices.map((item) => {
+              const Icon = item.icon;
+              if (item.isEmergency) {
+                return (
+                  <button
+                    key={item.label}
+                    onClick={() => setEmergencyOpen(true)}
+                    className="group flex flex-col items-center gap-2"
                   >
-                    <Icon className="w-6 h-6" />
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-white to-slate-100 p-[3px] shadow-[0_8px_18px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80 transition-transform group-hover:-translate-y-1 group-hover:scale-105">
+                      <div className={`flex h-full w-full items-center justify-center rounded-full border border-white/30 bg-gradient-to-br ${item.bg} text-white`}>
+                        <Icon className="h-6 w-6" />
+                      </div>
+                    </div>
+                    <span className="text-center text-[11px] font-semibold text-slate-700">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              }
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="group flex flex-col items-center gap-2"
+                >
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-white to-slate-100 p-[3px] shadow-[0_8px_18px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80 transition-transform group-hover:-translate-y-1 group-hover:scale-105">
+                    <div className={`flex h-full w-full items-center justify-center rounded-full border border-white/30 bg-gradient-to-br ${item.bg} text-white`}>
+                      <Icon className="h-6 w-6" />
+                    </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-700 text-center">
+                  <span className="text-center text-[11px] font-semibold text-slate-700">
                     {item.label}
                   </span>
-                </button>
+                </Link>
               );
-            }
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex flex-col items-center gap-2 group"
-              >
-                <div
-                  className={`w-14 h-14 rounded-full ${item.bg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}
-                >
-                  <Icon className="w-6 h-6" />
-                </div>
-                <span className="text-[11px] font-semibold text-slate-700 text-center">
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+            })}
+          </div>
+        </section>
 
         {/* Aktivitas Terbaru */}
-        <div>
+        <section>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-900">
               Aktivitas Terbaru
@@ -308,9 +366,17 @@ export default function BerandaPage() {
                 <Link
                   key={`${act.type}-${act.id}`}
                   href={act.href}
-                  className="flex items-center gap-3 bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-2xs hover:border-[#122E53]/40 transition-colors"
+                  className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-[#122E53]/30 hover:shadow-md"
                 >
-                  <div className="w-10 h-10 rounded-full bg-blue-50 text-[#122E53] flex items-center justify-center shrink-0">
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                      act.type === "surat"
+                        ? "bg-blue-50 text-blue-700"
+                        : act.type === "pesanan"
+                        ? "bg-amber-50 text-amber-700"
+                        : "bg-violet-50 text-violet-700"
+                    }`}
+                  >
                     {act.type === "surat" ? (
                       <FileText className="w-5 h-5" />
                     ) : act.type === "pesanan" ? (
@@ -321,18 +387,19 @@ export default function BerandaPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-900 truncate">
+                      <p className="truncate text-xs font-bold text-slate-900">
                         {act.title}
                       </p>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-[#122E53] font-semibold capitalize shrink-0">
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold capitalize text-slate-600">
                         {act.status}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {act.subtitle} • {formatDate(act.date)}
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {act.subtitle}
                     </p>
-                    <div className="mt-1.5 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#0EA5E9] rounded-full w-2/3" />
+                    <div className="mt-1.5 flex items-center gap-1 text-[10px] text-slate-400">
+                      <Clock className="h-3 w-3" />
+                      <span>{formatDate(act.date)}</span>
                     </div>
                   </div>
                   <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -340,7 +407,7 @@ export default function BerandaPage() {
               ))}
             </div>
           )}
-        </div>
+        </section>
       </div>
 
       {/* Emergency Modal */}

@@ -101,8 +101,11 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <div className="flex-1 bg-white rounded-t-[28px] px-5 pt-6 pb-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+      <div className="mt-auto bg-white rounded-t-[28px] px-5 pt-6 pb-4">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-3.5"
+        >
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Nama Lengkap (Sesuai KTP)
@@ -119,38 +122,37 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                NIK (16 Digit)
-              </label>
-              <input
-                {...register("nik")}
-                maxLength={16}
-                placeholder="330101..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:outline-none focus:border-[#122E53]"
-              />
-              {errors.nik && (
-                <p className="text-[11px] text-red-600 mt-0.5">
-                  {errors.nik.message}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                No. Telepon / WA
-              </label>
-              <input
-                {...register("phone")}
-                placeholder="0812..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:outline-none focus:border-[#122E53]"
-              />
-              {errors.phone && (
-                <p className="text-[11px] text-red-600 mt-0.5">
-                  {errors.phone.message}
-                </p>
-              )}
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              NIK (16 Digit)
+            </label>
+            <input
+              {...register("nik")}
+              maxLength={16}
+              placeholder="330101..."
+              className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:outline-none focus:border-[#122E53]"
+            />
+            {errors.nik && (
+              <p className="text-[11px] text-red-600 mt-0.5">
+                {errors.nik.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              No. Telepon / WA
+            </label>
+            <input
+              {...register("phone")}
+              placeholder="0812..."
+              className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:outline-none focus:border-[#122E53]"
+            />
+            {errors.phone && (
+              <p className="text-[11px] text-red-600 mt-0.5">
+                {errors.phone.message}
+              </p>
+            )}
           </div>
 
           <div>
@@ -186,7 +188,7 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 RT
@@ -207,14 +209,18 @@ export default function RegisterPage() {
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50"
               />
             </div>
+          </div>
+
+          <div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Dusun
               </label>
-              <input
+              <textarea
                 {...register("dusun")}
+                rows={2}
                 placeholder="Krajan"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50"
+                className="w-full resize-none px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/50 focus:outline-none focus:border-[#122E53]"
               />
             </div>
           </div>
@@ -264,7 +270,7 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-500 mt-5">
+        <p className="text-center text-xs text-slate-500 mt-2">
           Sudah punya akun?{" "}
           <Link href="/login" className="font-semibold text-[#122E53]">
             Masuk di sini

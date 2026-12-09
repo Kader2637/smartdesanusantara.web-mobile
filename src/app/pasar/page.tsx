@@ -2,7 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Search, ShoppingCart, Plus, Store } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Minus,
+  Plus,
+  Search,
+  ShoppingCart,
+  Store,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/utils";
 import { useCartStore, useToastStore } from "@/store/cart-store";
@@ -42,9 +51,13 @@ export default function PasarDesaPage() {
   const [loading, setLoading] = useState(true);
 
   const addItem = useCartStore((s) => s.addItem);
+  const cartItems = useCartStore((s) => s.items);
+  const updateQuantity = useCartStore((s) => s.updateQuantity);
   const rawTotalItems = useCartStore((s) => s.totalItems());
+  const rawSubtotal = useCartStore((s) => s.subtotal());
   const [mounted, setMounted] = useState(false);
   const totalItems = mounted ? rawTotalItems : 0;
+  const subtotal = mounted ? rawSubtotal : 0;
   const showToast = useToastStore((s) => s.showToast);
 
   useEffect(() => {
@@ -101,120 +114,204 @@ export default function PasarDesaPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      {/* Navy Header */}
-      <div className="bg-[#122E53] text-white px-4 pt-4 pb-5 sticky top-0 z-20">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2.5">
+    <div className="flex min-h-full flex-col bg-[#F6F8FC]">
+      <header className="sticky top-0 z-20 rounded-b-[28px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 pb-5 pt-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.18)]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+              aria-label="Kembali ke beranda"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/10 transition hover:bg-white/15"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
             </Link>
-            <h1 className="text-base font-bold">Pasar Desa</h1>
+            <div>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-cyan-100/75">
+                Marketplace warga
+              </p>
+              <h1 className="mt-0.5 text-lg font-extrabold tracking-tight">
+                Pasar Desa
+              </h1>
+            </div>
           </div>
           <Link
             href="/pasar/keranjang"
-            className="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center"
+            aria-label={`Buka keranjang, ${totalItems} barang`}
+            className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/10 transition hover:bg-white/15"
           >
-            <ShoppingCart className="w-4 h-4" />
+            <ShoppingCart className="h-5 w-5" />
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
+              <span className="absolute -right-1.5 -top-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-[#17436A] bg-amber-400 px-1 text-[9px] font-extrabold text-[#102A4C]">
                 {totalItems}
               </span>
             )}
           </Link>
         </div>
 
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
+          Temukan produk pilihan, langsung dari usaha warga desa.
+        </p>
+        <div className="relative mt-4">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk desa..."
-            className="w-full pl-9 pr-3.5 py-2 text-xs text-slate-900 bg-white rounded-full focus:outline-none"
+            aria-label="Cari produk desa"
+            className="w-full rounded-2xl border border-white/70 bg-white py-3 pl-11 pr-4 text-xs text-slate-900 shadow-[0_6px_18px_rgba(10,32,55,0.12)] outline-none transition placeholder:text-slate-400 focus:border-cyan-200 focus:ring-4 focus:ring-white/15"
           />
         </div>
-      </div>
+      </header>
 
-      {/* Promo Banner (Matches Image 6) */}
-      <div className="px-4 pt-3">
-        <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#122E53] to-[#2563EB] p-3.5 text-white flex items-center justify-between shadow-sm">
-          <div className="z-10 max-w-[65%]">
-            <p className="text-xs font-bold leading-snug">
-              Pasar Desa - Dukung Usaha Warga!
-            </p>
-            <span className="inline-block mt-2 px-3 py-1 bg-[#F59E0B] text-white text-[10px] font-bold rounded-full">
-              Pesan Segera
+      <section className="px-4 pt-4">
+        <div className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#17436A] via-[#167987] to-[#55A98A] px-4 py-4 text-white shadow-[0_12px_28px_rgba(22,99,112,0.2)]">
+          <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
+          <div className="absolute -bottom-16 right-20 h-32 w-32 rounded-full bg-[#B5E5C8]/15" />
+          <div className="relative z-10 max-w-[68%]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.16em] text-emerald-50">
+              <Store className="h-3 w-3" />
+              Bangga produk desa
             </span>
+            <h2 className="mt-2 text-[17px] font-extrabold leading-tight tracking-tight">
+              Dukung usaha lokal, dari rumah.
+            </h2>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/80">
+              Belanja mudah, bantu ekonomi warga tumbuh.
+            </p>
+            <a
+              href="#produk"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#17436A] shadow-sm transition hover:bg-emerald-50"
+            >
+              Jelajahi produk
+              <ArrowRight className="h-3 w-3" />
+            </a>
           </div>
-          <img
-            src="/images/success-order.jpg"
-            alt="Pasar Desa"
-            className="w-20 h-16 rounded-xl object-cover shadow-sm bg-white"
-          />
+          <div className="absolute bottom-3 right-3 h-[92px] w-[92px] overflow-hidden rounded-[22px] border border-white/30 bg-white/20 p-1 shadow-lg">
+            <img
+              src="/images/cat-makanan.jpg"
+              alt="Produk makanan lokal"
+              className="h-full w-full rounded-[17px] object-cover"
+            />
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* 4 Circular Category Icons (Matches Image 6) */}
-      <div className="px-4 pt-4 pb-1">
-        <div className="grid grid-cols-4 gap-2.5">
+      <section className="px-4 pt-5">
+        <div className="flex items-end justify-between">
+          <div>
+            <h2 className="text-sm font-extrabold tracking-tight text-slate-900">
+              Jelajahi kategori
+            </h2>
+            <p className="mt-0.5 text-[10px] text-slate-500">
+              Pilih yang sedang kamu cari
+            </p>
+          </div>
+          <span className="pb-0.5 text-[10px] font-semibold text-[#247C79]">
+            {categories.length} kategori
+          </span>
+        </div>
+        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          <button
+            type="button"
+            aria-pressed={selectedCat === "all"}
+            onClick={() => setSelectedCat("all")}
+            className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-[10px] font-bold transition ${
+              selectedCat === "all"
+                ? "border-[#17436A] bg-[#17436A] text-white shadow-sm"
+                : "border-slate-200 bg-white text-slate-600"
+            }`}
+          >
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                selectedCat === "all"
+                  ? "bg-white/15"
+                  : "bg-[#EAF4F2] text-[#247C79]"
+              }`}
+            >
+              <Store className="h-4 w-4" />
+            </span>
+            Semua
+          </button>
           {categories.slice(0, 4).map((c) => {
             const active = selectedCat === c.id;
             const imgSrc =
               CATEGORY_IMAGES[c.slug] || "/images/cat-sembako.jpg";
             return (
               <button
+                type="button"
                 key={c.id}
+                aria-pressed={active}
                 onClick={() => setSelectedCat(active ? "all" : c.id)}
-                className="flex flex-col items-center gap-1.5 text-center group"
+                className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-[10px] font-bold transition ${
+                  active
+                    ? "border-[#17436A] bg-[#17436A] text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200"
+                }`}
               >
-                <div
-                  className={`w-14 h-14 rounded-full overflow-hidden border-2 transition-all bg-white shadow-2xs ${active
-                    ? "border-[#122E53] ring-2 ring-[#122E53]/25"
-                    : "border-white"
-                    }`}
-                >
+                <span className="h-8 w-8 overflow-hidden rounded-full bg-white">
                   <img
                     src={imgSrc}
                     alt={c.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    className="h-full w-full object-cover transition-transform hover:scale-105"
                   />
-                </div>
-                <span
-                  className={`text-[10px] leading-tight line-clamp-2 ${active
-                    ? "font-bold text-[#122E53]"
-                    : "font-medium text-slate-700"
-                    }`}
-                >
-                  {c.name}
                 </span>
+                <span>{c.name}</span>
+                {active && <Check className="h-3 w-3" />}
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Products Grid */}
-      <div className="p-4 flex-1">
+      <section
+        id="produk"
+        className={`flex-1 px-4 pt-5 ${
+          totalItems > 0
+            ? "pb-[calc(7rem+env(safe-area-inset-bottom))]"
+            : "pb-6"
+        }`}
+      >
+        <div className="mb-3 flex items-end justify-between">
+          <div>
+            <h2 className="text-sm font-extrabold tracking-tight text-slate-900">
+              {selectedCat === "all"
+                ? "Pilihan untukmu"
+                : categories.find((category) => category.id === selectedCat)
+                    ?.name ?? "Produk pilihan"}
+            </h2>
+            <p className="mt-0.5 text-[10px] text-slate-500">
+              Produk pilihan dari toko warga
+            </p>
+          </div>
+          {!loading && (
+            <span className="rounded-full bg-[#E8F2F1] px-2.5 py-1 text-[9px] font-bold text-[#247C79]">
+              {filtered.length} produk
+            </span>
+          )}
+        </div>
         {loading ? (
           <div className="grid grid-cols-2 gap-3">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-52 bg-slate-200/60 rounded-2xl animate-pulse"
-              />
+                className="overflow-hidden rounded-[22px] border border-slate-100 bg-white p-2 shadow-sm"
+              >
+                <div className="aspect-[4/3] animate-pulse rounded-2xl bg-slate-200/70" />
+                <div className="mt-3 h-3 w-3/4 animate-pulse rounded-full bg-slate-200/70" />
+                <div className="mt-2 h-3 w-1/2 animate-pulse rounded-full bg-slate-200/70" />
+              </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center mt-2">
-            <Store className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            <p className="text-xs font-semibold text-slate-700">
+          <div className="mt-2 rounded-[24px] border border-slate-100 bg-white px-6 py-10 text-center shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#247C79]">
+              <Search className="h-6 w-6" />
+            </div>
+            <p className="mt-3 text-xs font-bold text-slate-800">
               Produk tidak ditemukan
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="mt-1 text-[10px] text-slate-500">
               Coba kata kunci atau kategori lain.
             </p>
           </div>
@@ -225,59 +322,126 @@ export default function PasarDesaPage() {
                 p.product_images?.find((i) => i.is_primary)?.image_url ||
                 p.product_images?.[0]?.image_url ||
                 "/images/cat-sembako.jpg";
+              const quantity =
+                cartItems.find((item) => item.productId === p.id)?.quantity ??
+                0;
               return (
                 <div
                   key={p.id}
-                  className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs flex flex-col"
+                  className="flex flex-col overflow-hidden rounded-[22px] border border-slate-100 bg-white shadow-[0_7px_22px_rgba(15,35,60,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,35,60,0.1)]"
                 >
                   <Link href={`/pasar/${p.id}`} className="block">
-                    <div className="aspect-square bg-[#E8F1FA] overflow-hidden">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#E8F1FA]">
                       <img
                         src={img}
                         alt={p.name}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform"
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
+                      <span className="absolute left-2 top-2 rounded-full border border-white/60 bg-white/90 px-2 py-1 text-[8px] font-bold text-[#17436A] shadow-sm backdrop-blur">
+                        Produk lokal
+                      </span>
                     </div>
                   </Link>
-                  <div className="p-2.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <Link href={`/pasar/${p.id}`}>
-                        <h3 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-snug">
-                          {p.name}
-                        </h3>
-                      </Link>
-                      <p className="text-xs font-bold text-[#122E53] mt-1">
+                  <div className="flex flex-1 flex-col p-2.5">
+                    <p className="flex items-center gap-1 text-[9px] font-medium text-slate-500">
+                      <Store className="h-3 w-3 shrink-0 text-[#4C9690]" />
+                      <span className="truncate">
+                        {p.seller_stores?.name || "Toko Desa"}
+                      </span>
+                    </p>
+                    <Link href={`/pasar/${p.id}`} className="mt-1.5 min-h-9">
+                      <h3 className="line-clamp-2 text-[11px] font-bold leading-snug text-slate-900">
+                        {p.name}
+                      </h3>
+                    </Link>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <p className="text-[13px] font-extrabold tracking-tight text-[#17436A]">
                         {formatRupiah(Number(p.price))}
                       </p>
+                      {p.unit && (
+                        <span className="truncate text-[9px] text-slate-400">
+                          / {p.unit}
+                        </span>
+                      )}
                     </div>
-                    <button
-                      onClick={() => handleAdd(p)}
-                      disabled={p.stock <= 0}
-                      className="mt-2.5 w-full py-1.5 bg-[#122E53] hover:bg-[#1B3D68] disabled:bg-slate-300 text-white text-[11px] font-semibold rounded-full flex items-center justify-center gap-1 transition-colors"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      {p.stock > 0 ? "Keranjang" : "Habis"}
-                    </button>
+                    {quantity > 0 ? (
+                      <div className="mt-3 flex h-9 items-center justify-between rounded-xl bg-[#EAF2F5] p-1">
+                        <button
+                          type="button"
+                          aria-label={`Kurangi ${p.name}`}
+                          onClick={() =>
+                            updateQuantity(p.id, quantity - 1)
+                          }
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#17436A] shadow-sm transition hover:bg-slate-50"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span
+                          aria-live="polite"
+                          className="min-w-6 text-center text-xs font-extrabold text-[#17436A]"
+                        >
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Tambah ${p.name}`}
+                          onClick={() =>
+                            updateQuantity(p.id, quantity + 1)
+                          }
+                          disabled={quantity >= p.stock}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#17436A] text-white shadow-sm transition hover:bg-[#20587B] disabled:cursor-not-allowed disabled:bg-slate-300"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(p)}
+                        disabled={p.stock <= 0}
+                        aria-label={`${p.stock > 0 ? "Tambah" : "Stok habis"} ${p.name}${p.stock > 0 ? " ke keranjang" : ""}`}
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#17436A] py-2 text-[10px] font-bold text-white transition hover:bg-[#20587B] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                      >
+                        {p.stock > 0 ? (
+                          <>
+                            <Plus className="h-3.5 w-3.5" />
+                            Tambah ke keranjang
+                          </>
+                        ) : (
+                          "Stok habis"
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Floating Sticky Cart Bar above BottomNav */}
       {totalItems > 0 && (
-        <div className="sticky bottom-2 z-20 px-4 pb-2 pointer-events-none">
+        <div className="fixed inset-x-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 md:absolute">
           <Link
             href="/pasar/keranjang"
-            className="pointer-events-auto w-full py-3 px-4 bg-[#122E53] hover:bg-[#1B3D68] text-white rounded-2xl flex items-center justify-between text-xs font-bold shadow-[0_8px_24px_rgba(18,46,83,0.35)] border border-white/15"
+            aria-label={`Lanjutkan ke keranjang, ${totalItems} barang, subtotal ${formatRupiah(subtotal)}`}
+            className="flex items-center gap-3 rounded-2xl border border-white/15 bg-[#17436A] px-3 py-3 text-white shadow-[0_12px_30px_rgba(16,42,76,0.3)] transition hover:bg-[#20587B]"
           >
-            <span className="flex items-center gap-2">
-              <ShoppingCart className="w-4 h-4" />
-              Keranjang Anda ({totalItems} Item)
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
+              <ShoppingCart className="h-5 w-5" />
             </span>
-            <span>Lihat Keranjang →</span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[11px] font-bold">
+                {totalItems} barang di keranjang
+              </span>
+              <span className="mt-0.5 truncate text-[10px] text-blue-100/80">
+                Subtotal {formatRupiah(subtotal)}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1 rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-[#17436A]">
+              Lanjutkan
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
           </Link>
         </div>
       )}

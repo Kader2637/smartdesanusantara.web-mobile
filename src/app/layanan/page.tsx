@@ -18,42 +18,42 @@ const SERVICES = [
     desc: "Ajukan surat pengantar, SKTM, SKU, dan domisili secara digital",
     href: "/surat",
     icon: FileText,
-    color: "bg-[#1E4E8C] text-white",
+    color: "from-[#3B82C4] to-[#1E4E8C]",
   },
   {
     title: "Lacak Status Surat",
     desc: "Pantau progres verifikasi hingga unduh surat resmi PDF",
     href: "/surat/lacak",
     icon: SearchCheck,
-    color: "bg-[#0EA5E9] text-white",
+    color: "from-[#38BDF8] to-[#087BB8]",
   },
   {
     title: "Aspirasi & Pengaduan",
     desc: "Laporkan masalah infrastruktur, kebersihan, atau pelayanan",
     href: "/aspirasi",
     icon: MessageSquarePlus,
-    color: "bg-[#7C3AED] text-white",
+    color: "from-[#A66AF4] to-[#6D35CF]",
   },
   {
     title: "Kabar Desa",
     desc: "Baca berita, pengumuman resmi, dan agenda kegiatan desa",
     href: "/berita",
     icon: Newspaper,
-    color: "bg-[#2E8B57] text-white",
+    color: "from-[#4CAF78] to-[#23734A]",
   },
   {
     title: "Pasar Desa",
     desc: "Belanja produk UMKM, sembako, dan hasil panen warga",
     href: "/pasar",
     icon: ShoppingBag,
-    color: "bg-[#F59E0B] text-white",
+    color: "from-[#FBBF24] to-[#E8790C]",
   },
   {
     title: "Chat Admin Desa",
     desc: "Tanya jawab langsung dengan perangkat desa secara real-time",
     href: "/chat",
     icon: MessageCircle,
-    color: "bg-[#0284C7] text-white",
+    color: "from-[#38BDF8] to-[#0369A1]",
   },
 ];
 
@@ -74,22 +74,28 @@ export default function LayananPage() {
             <Link
               key={srv.href}
               href={srv.href}
-              className="flex items-center gap-3.5 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs hover:border-[#122E53]/40 transition-colors"
+              className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#122E53]/30 hover:shadow-md"
             >
               <div
-                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${srv.color}`}
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-white to-slate-100 p-[3px] shadow-[0_6px_14px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80"
               >
-                <Icon className="w-5 h-5" />
+                <div
+                  className={`flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br ${srv.color} text-white`}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xs font-bold text-slate-900">
                   {srv.title}
                 </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">
                   {srv.desc}
                 </p>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors group-hover:bg-blue-50 group-hover:text-[#122E53]">
+                <ChevronRight className="h-4 w-4" />
+              </span>
             </Link>
           );
         })}
