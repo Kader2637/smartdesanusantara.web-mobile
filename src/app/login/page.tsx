@@ -105,7 +105,7 @@ export default function LoginPage() {
     <div className="relative min-h-full flex-1 flex flex-col bg-[#DCEEFF] overflow-hidden">
       <div className="relative z-0 flex-1 min-h-[160px] -mb-20 overflow-hidden">
         <img
-          src="/images/bg+logo%20login.png"
+          src="/images/bg.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
