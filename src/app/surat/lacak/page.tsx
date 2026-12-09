@@ -5,43 +5,81 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
+  AlertCircle,
   Search,
   Check,
   Hourglass,
   FileText,
   FileDown,
+  Loader2,
   MessageSquare,
+  SearchX,
+  XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils";
+
+interface TrackedLetter {
+  registration_number: string;
+  letter_number: string | null;
+  status: string;
+  created_at: string;
+  verified_at: string | null;
+  result_file_url: string | null;
+  rejection_reason: string | null;
+  applicant_name: string;
+  applicant_nik: string;
+  applicant_address: string | null;
+  purpose: string;
+  letter_categories: { name: string } | null;
+}
 
 function LacakSuratContent() {
   const searchParams = useSearchParams();
   const initialReg = searchParams.get("reg") || "";
 
   const [query, setQuery] = useState(initialReg);
-  const [letter, setLetter] = useState<any>(null);
+  const [letter, setLetter] = useState<TrackedLetter | null>(null);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [lookupError, setLookupError] = useState("");
 
   const searchLetter = async (reg: string) => {
-    if (!reg.trim()) return;
+    const normalizedReg = reg.trim().toUpperCase();
+    if (!normalizedReg) {
+      setLetter(null);
+      setNotFound(false);
+      setLookupError("Masukkan nomor registrasi untuk mulai melacak.");
+      return;
+    }
+
+    setQuery(normalizedReg);
     setLoading(true);
     setNotFound(false);
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("letters")
-      .select("*, letter_categories(name)")
-      .ilike("registration_number", reg.trim())
-      .single();
+    setLookupError("");
+    setLetter(null);
 
-    if (data) {
-      setLetter(data);
-    } else {
-      setLetter(null);
-      setNotFound(true);
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("letters")
+        .select("*, letter_categories(name)")
+        .eq("registration_number", normalizedReg)
+        .maybeSingle();
+
+      if (error) {
+        setLookupError("Pencarian belum berhasil. Coba beberapa saat lagi.");
+      } else if (data) {
+        setLetter(data);
+      } else {
+        setNotFound(true);
+      }
+    } catch {
+      setLookupError("Pencarian belum berhasil. Coba beberapa saat lagi.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -58,23 +96,43 @@ function LacakSuratContent() {
     "selesai",
   ];
   const currentIdx = letter ? statusOrder.indexOf(letter.status) : -1;
+  const isRejected = letter?.status === "ditolak";
+  const statusLabels: Record<string, string> = {
+    menunggu: "Menunggu verifikasi",
+    diverifikasi: "Dokumen terverifikasi",
+    diproses: "Sedang diproses",
+    disetujui: "Disetujui",
+    selesai: "Selesai",
+    ditolak: "Ditolak",
+  };
+  const statusLabel = letter
+    ? statusLabels[letter.status] || letter.status
+    : "";
 
   const steps = [
     {
       title: "Pengajuan Terkirim",
       subtitle: letter ? formatDateTime(letter.created_at) : "",
       desc: "Surat Anda telah berhasil diajukan oleh pemohon.",
-      state: currentIdx >= 0 ? "done" : "pending",
+      state: letter ? "done" : "pending",
     },
     {
       title: "Verifikasi Dokumen",
-      subtitle: letter?.verified_at
+      subtitle: isRejected
+        ? "Pengajuan ditolak"
+        : letter?.verified_at
         ? formatDateTime(letter.verified_at)
         : currentIdx >= 1
         ? "Terverifikasi"
         : "Menunggu Verifikasi",
       desc: "Dokumen telah diperiksa dan dinyatakan lengkap oleh staf desa.",
-      state: currentIdx >= 1 ? "done" : currentIdx === 0 ? "active" : "pending",
+      state: isRejected
+        ? "rejected"
+        : currentIdx >= 1
+        ? "done"
+        : currentIdx === 0
+        ? "active"
+        : "pending",
     },
     {
       title: "Proses Penandatanganan",
@@ -126,144 +184,267 @@ function LacakSuratContent() {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-white">
-      {/* Navy Header (Matches Reference Image 1) */}
-      <div className="bg-[#122E53] text-white px-4 py-4 flex items-center gap-3">
+    <div className="flex flex-1 flex-col bg-[#F6F8FC]">
+      <header className="rounded-b-[28px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 pb-5 pt-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.16)]">
+        <div className="flex items-center gap-3">
         <Link
           href="/surat"
-          className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+          aria-label="Kembali ke Surat Online"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 transition hover:bg-white/15"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-4 w-4" />
         </Link>
-        <h1 className="text-base font-bold flex-1 text-center pr-8">
-          Lacak Status Surat
-        </h1>
-      </div>
+          <div>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
+              Layanan surat
+            </p>
+            <h1 className="text-lg font-extrabold tracking-tight">
+              Lacak Pengajuan
+            </h1>
+          </div>
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
+          Pantau perkembangan surat menggunakan nomor registrasi.
+        </p>
+      </header>
 
-      <div className="p-4 flex-1 space-y-4">
-        {/* Search Input with Navy Square Search Button (Matches Image 1) */}
+      <div className="flex-1 space-y-4 px-4 py-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             searchLetter(query);
           }}
-          className="flex items-center gap-2 border border-slate-300 rounded-xl p-1 pl-3 bg-white"
+          className="rounded-[24px] border border-slate-200/80 bg-white p-3.5 shadow-[0_8px_24px_rgba(15,35,60,0.05)]"
         >
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nomor registrasi atau jenis surat..."
-            className="flex-1 py-1.5 text-xs text-slate-900 bg-transparent focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="w-9 h-9 bg-[#122E53] hover:bg-[#1B3D68] text-white rounded-lg flex items-center justify-center shrink-0"
+          <label
+            htmlFor="letter-registration"
+            className="mb-2 block text-[11px] font-bold text-slate-800"
           >
-            <Search className="w-4 h-4" />
-          </button>
+            Nomor registrasi surat
+          </label>
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-1.5 transition focus-within:border-[#4C9690] focus-within:ring-2 focus-within:ring-emerald-100">
+            <Search className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
+            <input
+              id="letter-registration"
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setNotFound(false);
+                setLookupError("");
+                if (letter) setLetter(null);
+              }}
+              placeholder="Contoh: SR-2026-1234"
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="min-w-0 flex-1 bg-transparent py-2 text-xs font-semibold uppercase tracking-wide text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#17436A] px-3 text-[10px] font-bold text-white transition hover:bg-[#20587B] disabled:cursor-wait disabled:opacity-70"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="h-3.5 w-3.5" />
+              )}
+              Lacak
+            </button>
+          </div>
+          <p className="mt-2 px-1 text-[10px] leading-relaxed text-slate-500">
+            Nomor registrasi tercantum pada bukti setelah pengajuan dikirim.
+          </p>
         </form>
 
         {loading && (
-          <div className="h-40 bg-slate-100 animate-pulse rounded-2xl" />
+          <div className="space-y-3 rounded-[24px] border border-slate-100 bg-white p-5 shadow-sm">
+            <div className="h-4 w-2/5 animate-pulse rounded-full bg-slate-200" />
+            <div className="h-3 w-1/3 animate-pulse rounded-full bg-slate-100" />
+            <div className="mt-5 h-16 animate-pulse rounded-2xl bg-slate-100" />
+            <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
+          </div>
         )}
 
-        {notFound && !loading && (
-          <div className="border border-slate-200 rounded-2xl p-6 text-center">
-            <p className="text-xs font-bold text-slate-800">
-              Nomor registrasi tidak ditemukan
+        {!loading && lookupError && (
+          <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <AlertCircle className="h-5 w-5 shrink-0 text-amber-700" />
+            <p className="text-[11px] leading-relaxed text-amber-900">
+              {lookupError}
             </p>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Contoh nomor registrasi: SR-2026-0001
+          </div>
+        )}
+
+        {!loading && notFound && (
+          <div className="rounded-[24px] border border-rose-100 bg-white p-5 text-center shadow-[0_8px_24px_rgba(15,35,60,0.04)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <SearchX className="h-6 w-6" />
+            </div>
+            <h2 className="mt-3 text-sm font-extrabold text-slate-900">
+              Nomor belum ditemukan
+            </h2>
+            <p className="mx-auto mt-1 max-w-[270px] text-[11px] leading-relaxed text-slate-500">
+              Periksa kembali nomor registrasi{" "}
+              <span className="font-bold text-slate-700">{query}</span>. Pastikan
+              tidak ada angka atau tanda hubung yang tertinggal.
             </p>
+            <Link
+              href="/surat"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2.5 text-[10px] font-bold text-[#17436A] transition hover:bg-slate-200"
+            >
+              Lihat layanan surat
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+
+        {!loading && !letter && !notFound && !lookupError && (
+          <div className="rounded-[24px] border border-slate-200/80 bg-white px-5 py-6 text-center shadow-[0_8px_24px_rgba(15,35,60,0.04)]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#247C79]">
+              <FileText className="h-7 w-7" />
+            </div>
+            <h2 className="mt-3 text-sm font-extrabold text-slate-900">
+              Belum ada surat yang dilacak
+            </h2>
+            <p className="mx-auto mt-1 max-w-[270px] text-[11px] leading-relaxed text-slate-500">
+              Masukkan nomor registrasi untuk melihat status dan tahapan
+              pengajuan surat Anda.
+            </p>
+            <Link
+              href="/surat/ajukan"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#17436A] px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-[#20587B]"
+            >
+              Buat pengajuan surat
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         )}
 
         {letter && !loading && (
           <>
-            {/* Info Card */}
-            <div className="border border-slate-300 rounded-xl p-3.5 bg-white">
-              <p className="text-sm font-bold text-slate-900">
-                No. Registrasi: {letter.registration_number}
-              </p>
-              <p className="text-xs text-slate-700 mt-0.5">
-                {letter.letter_categories?.name}
-              </p>
-              <span
-                className={`inline-block mt-2 text-[11px] font-bold px-3 py-0.5 rounded-md capitalize ${
-                  letter.status === "selesai" || letter.status === "disetujui"
-                    ? "bg-[#16A34A] text-white"
-                    : letter.status === "ditolak"
-                    ? "bg-[#DC2626] text-white"
-                    : "bg-[#B45309] text-white"
-                }`}
-              >
-                {letter.status === "diproses" ? "Sedang Diproses" : letter.status}
-              </span>
-              {letter.status === "ditolak" && letter.rejection_reason && (
-                <p className="mt-2 text-[11px] text-red-600 bg-red-50 p-2 rounded-lg">
-                  Alasan penolakan: {letter.rejection_reason}
-                </p>
-              )}
-            </div>
-
-            {/* Timeline with 40px Circular Icons (Matches Reference Image 1) */}
-            <div className="py-1 space-y-1">
-              {steps.map((s, idx) => (
-                <div key={s.title} className="flex gap-3.5">
-                  <div className="flex flex-col items-center">
-                    {s.state === "done" ? (
-                      <div className="w-10 h-10 rounded-full bg-[#122E53] text-white flex items-center justify-center shrink-0">
-                        <Check className="w-5 h-5 stroke-[2.5]" />
-                      </div>
-                    ) : s.state === "active" ? (
-                      <div className="w-10 h-10 rounded-full bg-white border-2 border-[#122E53] text-[#122E53] flex items-center justify-center shrink-0">
-                        <Hourglass className="w-4 h-4" />
-                      </div>
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4" />
-                      </div>
-                    )}
-                    {idx < steps.length - 1 && (
-                      <div
-                        className={`w-0.5 h-10 my-1 ${
-                          s.state === "done" ? "bg-[#122E53]" : "bg-slate-200"
-                        }`}
-                      />
-                    )}
-                  </div>
-                  <div className="pb-3 pt-0.5">
-                    <p
-                      className={`text-xs font-bold ${
-                        s.state === "pending"
-                          ? "text-slate-400"
-                          : "text-slate-900"
-                      }`}
-                    >
-                      {s.title}
-                    </p>
-                    <p
-                      className={`text-[11px] font-semibold mt-0.5 ${
-                        s.state === "pending"
-                          ? "text-slate-400"
-                          : "text-slate-700"
-                      }`}
-                    >
-                      {s.subtitle}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                      {s.desc}
-                    </p>
-                  </div>
+            <section className="rounded-[24px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] p-4 text-white shadow-[0_10px_26px_rgba(16,42,76,0.14)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-cyan-100/75">
+                    Detail pengajuan
+                  </p>
+                  <h2 className="mt-1 text-base font-extrabold leading-snug">
+                    {letter.letter_categories?.name || "Surat Desa"}
+                  </h2>
                 </div>
-              ))}
-            </div>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold ${
+                    isRejected
+                      ? "bg-rose-400/20 text-rose-100"
+                      : letter.status === "selesai" ||
+                        letter.status === "disetujui"
+                      ? "bg-emerald-400/20 text-emerald-100"
+                      : "bg-amber-300/20 text-amber-100"
+                  }`}
+                >
+                  {statusLabel}
+                </span>
+              </div>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-3">
+                <div>
+                  <p className="text-[9px] text-blue-100/75">Nomor registrasi</p>
+                  <p className="mt-0.5 text-xs font-bold tracking-wide">
+                    {letter.registration_number}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[9px] text-blue-100/75">Tanggal pengajuan</p>
+                  <p className="mt-0.5 text-[10px] font-semibold">
+                    {formatDateTime(letter.created_at)}
+                  </p>
+                </div>
+              </div>
+              {isRejected && letter.rejection_reason && (
+                <div className="mt-3 rounded-2xl border border-rose-200/20 bg-rose-400/10 p-3">
+                  <p className="text-[10px] font-bold text-rose-100">
+                    Alasan pengajuan ditolak
+                  </p>
+                  <p className="mt-1 text-[10px] leading-relaxed text-white/85">
+                    {letter.rejection_reason}
+                  </p>
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-[24px] border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,35,60,0.04)]">
+              <div className="mb-4">
+                <h2 className="text-sm font-extrabold text-slate-900">
+                  Perjalanan surat
+                </h2>
+                <p className="mt-0.5 text-[10px] text-slate-500">
+                  Tahapan proses pengajuan Anda
+                </p>
+              </div>
+              <div className="space-y-0.5">
+                {steps.map((step, idx) => (
+                  <div key={step.title} className="flex gap-3">
+                    <div className="flex w-8 shrink-0 flex-col items-center">
+                      <div
+                        className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                          step.state === "done"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : step.state === "active"
+                            ? "bg-amber-100 text-amber-700"
+                            : step.state === "rejected"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-slate-100 text-slate-400"
+                        }`}
+                      >
+                        {step.state === "done" ? (
+                          <Check className="h-4 w-4 stroke-[2.5]" />
+                        ) : step.state === "active" ? (
+                          <Hourglass className="h-4 w-4" />
+                        ) : step.state === "rejected" ? (
+                          <XCircle className="h-4 w-4" />
+                        ) : (
+                          <FileText className="h-4 w-4" />
+                        )}
+                      </div>
+                      {idx < steps.length - 1 && (
+                        <div
+                          className={`my-1 min-h-8 w-px flex-1 ${
+                            step.state === "done"
+                              ? "bg-emerald-200"
+                              : "bg-slate-200"
+                          }`}
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 pb-4 pt-0.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                        <p
+                          className={`text-[11px] font-bold ${
+                            step.state === "pending"
+                              ? "text-slate-400"
+                              : step.state === "rejected"
+                              ? "text-rose-700"
+                              : "text-slate-900"
+                          }`}
+                        >
+                          {step.title}
+                        </p>
+                        <span className="text-[9px] font-medium text-slate-400">
+                          {step.subtitle}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
 
             {(letter.status === "disetujui" || letter.status === "selesai") && (
               <button
                 onClick={handleDownload}
-                className="w-full py-3 bg-[#16A34A] hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <FileDown className="w-4 h-4" />
                 Download Surat Resmi
@@ -273,14 +454,14 @@ function LacakSuratContent() {
             <div className="space-y-2 pt-1">
               <Link
                 href="/chat"
-                className="w-full py-3 bg-[#122E53] hover:bg-[#1B3D68] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#17436A] py-3.5 text-xs font-bold text-white transition hover:bg-[#20587B]"
               >
                 <MessageSquare className="w-4 h-4" />
                 Hubungi Admin Desa
               </Link>
               <Link
                 href="/"
-                className="block w-full py-3 border border-slate-300 bg-white text-slate-800 text-xs font-bold rounded-xl text-center"
+                className="block w-full rounded-2xl border border-slate-200 bg-white py-3 text-center text-xs font-bold text-slate-700 transition hover:bg-slate-50"
               >
                 Kembali ke Beranda
               </Link>

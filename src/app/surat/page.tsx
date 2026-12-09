@@ -189,8 +189,29 @@ export default function SuratOnlinePage() {
           {loading ? (
             <div className="h-20 bg-slate-200/60 animate-pulse rounded-2xl" />
           ) : filteredLetters.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 text-center text-xs text-slate-500">
-              Belum ada pengajuan surat.
+            <div className="rounded-[24px] border border-dashed border-slate-300 bg-white px-5 py-6 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#247C79]">
+                <FileSearch className="h-6 w-6" />
+              </div>
+              <h3 className="mt-3 text-xs font-bold text-slate-800">
+                {letters.length === 0
+                  ? "Belum ada pengajuan surat"
+                  : "Tidak ada surat yang cocok"}
+              </h3>
+              <p className="mx-auto mt-1 max-w-[250px] text-[10px] leading-relaxed text-slate-500">
+                {letters.length === 0
+                  ? "Pengajuan yang Anda kirim akan tampil di sini agar mudah dipantau."
+                  : "Coba ubah kata pencarian atau pilih filter status lainnya."}
+              </p>
+              {letters.length === 0 && (
+                <Link
+                  href="/surat/ajukan"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#17436A] px-4 py-2.5 text-[10px] font-bold text-white transition hover:bg-[#20587B]"
+                >
+                  Buat pengajuan
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           ) : (
             <div className="space-y-2.5">
