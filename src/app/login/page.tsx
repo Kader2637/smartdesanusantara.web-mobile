@@ -103,33 +103,13 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-full flex-1 flex flex-col bg-[#DCEEFF] overflow-hidden">
-      {/* Full Background from Top to Bottom behind the Card */}
-      <div className="absolute inset-0 z-0">
+      <div className="relative z-0 flex-1 min-h-[160px] -mb-20 overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900&q=80"
-          alt="Desa Nusantara"
-          className="w-full h-full object-cover object-center"
+          src="/images/bg+logo%20login.png"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#DCEEFF]/90 via-[#DCEEFF]/30 to-[#122E53]/40" />
       </div>
-
-      {/* Top Brand Logo */}
-      <div className="relative z-10 pt-6 pb-4 px-6 flex items-center justify-center gap-2.5">
-        <img
-          src="/images/smart-desa-logo.jpg"
-          alt="SmartDesa Nusantara"
-          className="w-12 h-12 rounded-xl object-contain bg-white p-1 shadow-sm"
-        />
-        <div className="leading-tight">
-          <p className="text-xl font-extrabold text-[#122E53] tracking-tight">
-            SmartDesa
-          </p>
-          <p className="text-base font-bold text-[#122E53] -mt-1">Nusantara</p>
-        </div>
-      </div>
-
-      {/* Spacer pushes card down to the bottom half */}
-      <div className="flex-1 min-h-[160px]" />
 
       {/* Bottom White Card */}
       <div className="relative z-10 bg-white rounded-t-[30px] px-6 pt-6 pb-6 shadow-[0_-10px_30px_rgba(18,46,83,0.14)]">
