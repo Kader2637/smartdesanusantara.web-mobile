@@ -7,6 +7,7 @@ import { ArrowLeft, Share2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { useToastStore } from "@/store/cart-store";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 export default function DetailBeritaPage() {
   const { id } = useParams<{ id: string }>();
@@ -53,7 +54,9 @@ export default function DetailBeritaPage() {
   return (
     <div className="flex-1 flex flex-col bg-white">
       {/* Navy Header (Matches Reference Image 3) */}
-      <div className="bg-[#122E53] text-white px-4 py-4 flex items-center gap-3">
+      <div className="relative isolate flex items-center gap-3 overflow-hidden bg-[#122E53] px-4 py-4 text-white">
+        <HeaderArtwork variant="woven" compact className="right-4 top-1" />
+        <div className="relative z-10 flex w-full items-center gap-3">
         <Link
           href="/berita"
           className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
@@ -63,6 +66,7 @@ export default function DetailBeritaPage() {
         <h1 className="text-base font-bold flex-1 text-center pr-8">
           Detail Berita
         </h1>
+        </div>
       </div>
 
       {/* Full-bleed Hero Image */}

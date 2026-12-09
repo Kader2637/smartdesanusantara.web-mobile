@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 function AjukanSuratContent() {
   const searchParams = useSearchParams();
@@ -150,8 +151,10 @@ function AjukanSuratContent() {
   if (step === 3) {
     return (
       <div className="flex-1 flex flex-col bg-white">
-        <div className="bg-[#DCEAF7] pt-5 pb-4 px-4 text-center rounded-b-[28px]">
-          <h1 className="text-base font-bold text-[#122E53] mb-3">
+        <div className="relative isolate overflow-hidden rounded-b-[28px] bg-[#122E53] px-4 pb-5 pt-5 text-center text-white">
+          <HeaderArtwork variant="tiles" compact className="right-4 top-2" />
+          <div className="relative z-10">
+          <h1 className="mb-3 text-base font-bold text-white">
             Pengajuan Selesai
           </h1>
           <div className="w-48 h-44 rounded-2xl overflow-hidden mx-auto flex items-center justify-center bg-white/80 p-2 shadow-xs">
@@ -160,6 +163,7 @@ function AjukanSuratContent() {
               alt="Pengajuan Berhasil"
               className="w-full h-full object-contain"
             />
+          </div>
           </div>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
@@ -194,7 +198,9 @@ function AjukanSuratContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      <div className="bg-[#122E53] text-white px-4 pt-4 pb-5 rounded-b-[20px]">
+      <div className="relative isolate overflow-hidden rounded-b-[20px] bg-[#122E53] px-4 pb-5 pt-4 text-white">
+        <HeaderArtwork variant="ledger" compact className="right-4 top-2" />
+        <div className="relative z-10">
         <div className="flex items-center gap-2.5">
           <Link
             href="/surat"
@@ -205,6 +211,7 @@ function AjukanSuratContent() {
           <div>
             <h1 className="text-base font-bold">Formulir Pengajuan</h1>
             <p className="text-[11px] text-blue-100/80">{selectedCatName}</p>
+            </div>
           </div>
         </div>
 

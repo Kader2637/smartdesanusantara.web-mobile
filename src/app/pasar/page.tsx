@@ -115,7 +115,7 @@ export default function PasarDesaPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F6F8FC]">
-      <header className="sticky top-0 z-20 rounded-b-[28px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 pb-5 pt-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.18)]">
+      <header className="sticky top-0 z-20 rounded-b-[28px] bg-[#102A4C] px-4 pb-5 pt-4 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -165,33 +165,33 @@ export default function PasarDesaPage() {
       </header>
 
       <section className="px-4 pt-4">
-        <div className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#17436A] via-[#167987] to-[#55A98A] px-4 py-4 text-white shadow-[0_12px_28px_rgba(22,99,112,0.2)]">
-          <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/10" />
-          <div className="absolute -bottom-16 right-20 h-32 w-32 rounded-full bg-[#B5E5C8]/15" />
-          <div className="relative z-10 max-w-[68%]">
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.16em] text-emerald-50">
+        <div className="relative isolate min-h-[208px] overflow-hidden rounded-[26px] border border-[#D0E4DC] bg-[#EAF4F0] px-4 py-4 shadow-[0_10px_26px_rgba(16,42,76,0.07)]">
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[38%] bg-[#DCECE6]" />
+          <div aria-hidden="true" className="absolute inset-y-0 right-[38%] w-2 bg-white/45" />
+          <div className="relative z-10 max-w-[56%]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7E8E2] bg-white/80 px-2.5 py-1.5 text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#247C79]">
               <Store className="h-3 w-3" />
               Bangga produk desa
             </span>
-            <h2 className="mt-2 text-[17px] font-extrabold leading-tight tracking-tight">
+            <h2 className="mt-3 text-[17px] font-extrabold leading-tight tracking-tight text-[#102A4C]">
               Dukung usaha lokal, dari rumah.
             </h2>
-            <p className="mt-1 text-[10px] leading-relaxed text-white/80">
+            <p className="mt-1.5 text-[10px] leading-relaxed text-slate-600">
               Belanja mudah, bantu ekonomi warga tumbuh.
             </p>
             <a
               href="#produk"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#17436A] shadow-sm transition hover:bg-emerald-50"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#102A4C] px-3 py-2 text-[10px] font-bold text-white shadow-sm transition hover:bg-[#17436A]"
             >
               Jelajahi produk
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </div>
-          <div className="absolute bottom-3 right-3 h-[92px] w-[92px] overflow-hidden rounded-[22px] border border-white/30 bg-white/20 p-1 shadow-lg">
+          <div className="absolute right-3 top-1/2 h-[132px] w-[35%] -translate-y-1/2 overflow-hidden rounded-[22px] border-[3px] border-white bg-[#CFE3DC] shadow-lg">
             <img
               src="/images/cat-makanan.jpg"
               alt="Produk makanan lokal"
-              className="h-full w-full rounded-[17px] object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
         </div>

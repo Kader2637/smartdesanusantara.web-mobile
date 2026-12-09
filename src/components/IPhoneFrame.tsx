@@ -18,10 +18,22 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
     pathname.startsWith(route)
   );
   const isLogin = pathname.startsWith("/login");
+  const isProductDetail =
+    pathname.startsWith("/pasar/") &&
+    !pathname.startsWith("/pasar/keranjang") &&
+    !pathname.startsWith("/pasar/checkout");
+  const isHomeGradient = pathname === "/" || pathname.startsWith("/profil");
+  const isMarketGradient =
+    (!isProductDetail && pathname.startsWith("/pasar")) ||
+    pathname.startsWith("/surat/lacak");
   const statusBg = isLogin
     ? "bg-transparent text-slate-900"
-    : "bg-[#102A4C] text-white";
-  const loginBackgroundStyle = isLogin
+    : isProductDetail
+    ? "bg-transparent text-white"
+    : isHomeGradient || isMarketGradient
+    ? "bg-[#102A4C] text-white"
+    : "bg-[#122E53] text-white";
+  const statusBackgroundStyle = isLogin
     ? {
         backgroundImage: 'url("/images/bg.png")',
         backgroundPosition: "top center",
@@ -43,8 +55,10 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
         <div className="w-full h-dvh md:min-h-0 md:h-full bg-[#F8FAFC] md:bg-[#161618] md:rounded-[43px] overflow-hidden relative flex flex-col">
           {/* Adaptive iOS Status Bar + Dynamic Island (Desktop) */}
           <div
-            className={`hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 shrink-0 z-40 select-none transition-colors ${statusBg}`}
-            style={loginBackgroundStyle}
+            className={`hidden md:flex items-center justify-between px-7 pt-3 pb-1.5 shrink-0 z-40 select-none transition-colors ${
+              isProductDetail ? "absolute inset-x-0 top-0" : ""
+            } ${statusBg}`}
+            style={statusBackgroundStyle}
           >
             <span className="text-[13px] font-semibold tracking-tight w-12">
               9:41
@@ -62,8 +76,10 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
 
           <div
             aria-hidden="true"
-            className={`md:hidden h-[env(safe-area-inset-top)] w-full shrink-0 ${statusBg}`}
-            style={loginBackgroundStyle}
+            className={`md:hidden h-[env(safe-area-inset-top)] w-full shrink-0 ${
+              isProductDetail ? "absolute inset-x-0 top-0 z-40" : ""
+            } ${statusBg}`}
+            style={statusBackgroundStyle}
           />
 
           {/* App Content */}

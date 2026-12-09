@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 interface ProfileData {
   id: string;
@@ -109,10 +110,9 @@ export default function ProfilPage() {
 
   return (
     <div className="flex-1 flex flex-col bg-[#F4F7FB]">
-      <div className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-[#102A4C] via-[#153A66] to-[#0F766E] px-5 pb-8 pt-5 text-white shadow-lg shadow-[#102A4C]/15">
-        <div aria-hidden="true" className="absolute -right-10 -top-14 h-44 w-44 rounded-full border-[24px] border-white/5" />
-        <div aria-hidden="true" className="absolute -bottom-16 right-16 h-36 w-36 rounded-full bg-white/5 blur-2xl" />
-        <div className="relative">
+      <div className="relative isolate overflow-hidden rounded-b-[32px] bg-[#102A4C] px-5 pb-8 pt-5 text-white">
+        <HeaderArtwork variant="tiles" className="right-5 top-5" />
+        <div className="relative z-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-100/80">
             Akun warga
           </p>

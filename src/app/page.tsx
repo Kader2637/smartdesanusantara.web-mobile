@@ -173,107 +173,168 @@ export default function BerandaPage() {
   const currentBanner = bannerSlides[activeBanner] ?? bannerSlides[0];
 
   return (
-    <div className="flex-1 flex flex-col bg-[#F4F7FB]">
-      <div className="bg-gradient-to-br from-[#102A4C] via-[#153A66] to-[#0F766E] text-white px-5 pt-4 pb-6 rounded-b-[30px] shadow-lg shadow-[#102A4C]/15">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-base font-bold tracking-tight">
-              Halo, {profile?.full_name ? `Pak ${firstName}` : "Warga"}!
-            </p>
-            <p className="text-xs text-blue-100/85">Desa Nusantara</p>
-          </div>
-          <Link
-            href="/profil"
-            className="relative w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center hover:bg-white/25 transition-colors"
-          >
-            <User className="w-5 h-5 text-white" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-500 text-[9px] font-bold rounded-full flex items-center justify-center">
-                {unreadCount}
-              </span>
-            )}
-          </Link>
-        </div>
-
-        {/* Featured Carousel */}
-        <div className="mt-4">
-          <div
-            className="group relative h-40 touch-pan-y select-none overflow-hidden rounded-[22px] border border-white/20 bg-[#102644] p-4 shadow-lg"
-            onPointerDown={(event) => {
-              bannerSwipeStartX.current = event.clientX;
-            }}
-            onPointerUp={(event) => {
-              const startX = bannerSwipeStartX.current;
-              bannerSwipeStartX.current = null;
-              if (startX === null || Math.abs(event.clientX - startX) < 40) return;
-
-              const direction = event.clientX < startX ? 1 : -1;
-              setActiveBanner(
-                (current) =>
-                  (current + direction + bannerSlides.length) % bannerSlides.length
-              );
-            }}
-            onPointerCancel={() => {
-              bannerSwipeStartX.current = null;
-            }}
-          >
-            <img
-              src={currentBanner.image_url || "/images/bg.png"}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+    <div className="relative isolate flex-1 flex flex-col bg-[#F4F7FB]">
+      <div className="relative isolate overflow-hidden rounded-b-[30px] bg-[#102A4C] px-5 pb-6 pt-4 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[76px] top-2 h-16 w-[104px]"
+        >
+          <svg className="h-full w-full" viewBox="0 0 104 66" fill="none">
+            <path
+              d="M4 60a48 48 0 0 1 96 0H4Z"
+              fill="#78C7B5"
+              fillOpacity=".13"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B1E35]/95 via-[#0B1E35]/70 to-[#0B1E35]/15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/35 to-transparent" />
+            <path
+              d="M20 60a32 32 0 0 1 64 0H20Z"
+              fill="white"
+              fillOpacity=".12"
+            />
+            <path
+              d="M36 60a16 16 0 0 1 32 0H36Z"
+              fill="#F2C36B"
+              fillOpacity=".2"
+            />
+            <path
+              d="M4 60a48 48 0 0 1 96 0M20 60a32 32 0 0 1 64 0M36 60a16 16 0 0 1 32 0"
+              stroke="white"
+              strokeOpacity=".38"
+              strokeWidth="2"
+            />
+          </svg>
+        </div>
+        <div className="relative z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-base font-bold tracking-tight">
+                Halo, {profile?.full_name ? `Pak ${firstName}` : "Warga"}!
+              </p>
+              <p className="text-xs text-blue-100/85">Desa Nusantara</p>
+            </div>
+            <Link
+              href="/profil"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/15 transition-colors hover:bg-white/25"
+            >
+              <User className="h-5 w-5 text-white" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-bold">
+                  {unreadCount}
+                </span>
+              )}
+            </Link>
+          </div>
 
-            <div className="relative z-10 flex h-full flex-col items-start justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-white backdrop-blur-sm">
-                <ShoppingBag className="h-3 w-3" />
-                {currentBanner.label}
-              </span>
-              <div className="w-full">
-                <p className="max-w-[230px] text-base font-extrabold leading-tight text-white">
-                  {currentBanner.title}
-                </p>
-                {currentBanner.subtitle && (
-                  <p className="mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/85 line-clamp-1">
-                    {currentBanner.subtitle}
+          <div className="mt-4">
+            <div
+              className="group relative h-40 touch-pan-y select-none overflow-hidden rounded-[22px] border border-white/20 bg-[#102644] p-4 shadow-lg"
+              onPointerDown={(event) => {
+                bannerSwipeStartX.current = event.clientX;
+              }}
+              onPointerUp={(event) => {
+                const startX = bannerSwipeStartX.current;
+                bannerSwipeStartX.current = null;
+                if (startX === null || Math.abs(event.clientX - startX) < 40) return;
+
+                const direction = event.clientX < startX ? 1 : -1;
+                setActiveBanner(
+                  (current) =>
+                    (current + direction + bannerSlides.length) % bannerSlides.length
+                );
+              }}
+              onPointerCancel={() => {
+                bannerSwipeStartX.current = null;
+              }}
+            >
+              <img
+                src={currentBanner.image_url || "/images/bg.png"}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-[#071426]/40" />
+
+              <div className="relative z-10 flex h-full flex-col items-start justify-between">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.12em] text-white backdrop-blur-sm">
+                  <ShoppingBag className="h-3 w-3" />
+                  {currentBanner.label}
+                </span>
+                <div className="w-full">
+                  <p className="max-w-[230px] text-base font-extrabold leading-tight text-white">
+                    {currentBanner.title}
                   </p>
-                )}
-                <Link
-                  href={currentBanner.href}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onPointerUp={(event) => event.stopPropagation()}
-                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#122E53] shadow-sm transition-colors hover:bg-blue-50"
-                >
-                  {activeBanner === 0 ? "Belanja sekarang" : "Lihat info"}
-                  <ChevronRight className="h-3 w-3" />
-                </Link>
+                  {currentBanner.subtitle && (
+                    <p className="mt-1 max-w-[240px] text-[10px] leading-relaxed text-white/85 line-clamp-1">
+                      {currentBanner.subtitle}
+                    </p>
+                  )}
+                  <Link
+                    href={currentBanner.href}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onPointerUp={(event) => event.stopPropagation()}
+                    className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-[#122E53] shadow-sm transition-colors hover:bg-blue-50"
+                  >
+                    {activeBanner === 0 ? "Belanja sekarang" : "Lihat info"}
+                    <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Pagination Dots */}
-          <div className="flex items-center justify-center gap-1.5 mt-2.5">
-            {bannerSlides.map((banner, idx) => (
-              <button
-                key={banner.id}
-                type="button"
-                aria-label={`Tampilkan slide ${idx + 1}`}
-                aria-current={activeBanner === idx ? "true" : undefined}
-                onClick={() => setActiveBanner(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  activeBanner === idx
-                    ? "w-6 bg-white"
-                    : "w-1.5 bg-white/40 hover:bg-white/70"
-                }`}
-              />
-            ))}
+            <div className="mt-2.5 flex items-center justify-center gap-1.5">
+              {bannerSlides.map((banner, idx) => (
+                <button
+                  key={banner.id}
+                  type="button"
+                  aria-label={`Tampilkan slide ${idx + 1}`}
+                  aria-current={activeBanner === idx ? "true" : undefined}
+                  onClick={() => setActiveBanner(idx)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    activeBanner === idx
+                      ? "w-6 bg-white"
+                      : "w-1.5 bg-white/40 hover:bg-white/70"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="px-4 py-5 space-y-5">
+      <div className="relative isolate px-4 py-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          <svg
+            className="absolute right-1 top-5 h-28 w-24 opacity-35"
+            viewBox="0 0 96 112"
+            fill="none"
+          >
+            <path
+              d="M14 6h68a8 8 0 0 1 8 8v22H6V14a8 8 0 0 1 8-8Z"
+              fill="#D7E5EB"
+            />
+            <path
+              d="M14 46h68a8 8 0 0 1 8 8v22H6V54a8 8 0 0 1 8-8Z"
+              fill="#DFE8F0"
+            />
+            <path
+              d="M14 86h68a8 8 0 0 1 8 8v12H6V94a8 8 0 0 1 8-8Z"
+              fill="#DCEBE5"
+            />
+          </svg>
+          <svg
+            className="absolute bottom-5 left-1 h-20 w-20 opacity-30"
+            viewBox="0 0 80 80"
+            fill="none"
+          >
+            <rect x="7" y="7" width="30" height="30" rx="8" fill="#DCEBE5" />
+            <rect x="43" y="7" width="30" height="30" rx="8" fill="#E4EAF4" />
+            <rect x="7" y="43" width="30" height="30" rx="8" fill="#E4EAF4" />
+            <rect x="43" y="43" width="30" height="30" rx="8" fill="#DCEBE5" />
+          </svg>
+        </div>
+        <div className="relative z-10 flex flex-col gap-5">
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <div>
@@ -408,6 +469,7 @@ export default function BerandaPage() {
             </div>
           )}
         </section>
+        </div>
       </div>
 
       {/* Emergency Modal */}

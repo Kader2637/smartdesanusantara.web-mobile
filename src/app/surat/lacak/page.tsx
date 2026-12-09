@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 interface TrackedLetter {
   registration_number: string;
@@ -149,7 +150,8 @@ function LacakSuratContent() {
   ];
 
   const handleDownload = () => {
-    if (letter?.result_file_url) {
+    if (!letter) return;
+    if (letter.result_file_url) {
       window.open(letter.result_file_url, "_blank");
       return;
     }
@@ -185,7 +187,9 @@ function LacakSuratContent() {
 
   return (
     <div className="flex flex-1 flex-col bg-[#F6F8FC]">
-      <header className="rounded-b-[28px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 pb-5 pt-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.16)]">
+      <header className="relative isolate overflow-hidden rounded-b-[28px] bg-[#102A4C] px-4 pb-5 pt-4 text-white">
+        <HeaderArtwork variant="route" className="right-5 top-4" />
+        <div className="relative z-10">
         <div className="flex items-center gap-3">
         <Link
           href="/surat"
@@ -206,6 +210,7 @@ function LacakSuratContent() {
         <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
           Pantau perkembangan surat menggunakan nomor registrasi.
         </p>
+        </div>
       </header>
 
       <div className="flex-1 space-y-4 px-4 py-4">
@@ -322,7 +327,7 @@ function LacakSuratContent() {
 
         {letter && !loading && (
           <>
-            <section className="rounded-[24px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] p-4 text-white shadow-[0_10px_26px_rgba(16,42,76,0.14)]">
+            <section className="rounded-[24px] bg-[#102A4C] p-4 text-white">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-cyan-100/75">

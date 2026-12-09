@@ -11,6 +11,7 @@ import {
   MessageCircle,
   ChevronRight,
 } from "lucide-react";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 const SERVICES = [
   {
@@ -60,11 +61,19 @@ const SERVICES = [
 export default function LayananPage() {
   return (
     <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      <div className="bg-[#122E53] text-white px-5 pt-5 pb-6 rounded-b-[24px]">
-        <h1 className="text-base font-bold">Layanan Warga</h1>
-        <p className="text-xs text-blue-100/80 mt-0.5">
-          Pilih layanan digital Desa Nusantara
-        </p>
+      <div className="relative isolate overflow-hidden rounded-b-[26px] bg-[#122E53] px-5 pb-6 pt-5 text-white">
+        <HeaderArtwork variant="tiles" className="right-5 top-4" />
+        <div className="relative z-10">
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-100/75">
+            Akses Desa Digital
+          </p>
+          <h1 className="mt-1 text-lg font-extrabold tracking-tight">
+            Layanan Warga
+          </h1>
+          <p className="mt-1 text-xs text-blue-100/80">
+            Pilih layanan digital Desa Nusantara
+          </p>
+        </div>
       </div>
 
       <div className="p-5 space-y-3">

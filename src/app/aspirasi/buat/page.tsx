@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 export default function BuatPengaduanPage() {
   const showToast = useToastStore((s) => s.showToast);
@@ -125,8 +126,9 @@ export default function BuatPengaduanPage() {
   if (step === 3) {
     return (
       <div className="flex-1 flex flex-col bg-white">
-        <div className="bg-[#122E53] text-white px-4 py-4 text-center">
-          <h1 className="text-base font-bold">Pengaduan Terkirim</h1>
+        <div className="relative isolate overflow-hidden bg-[#122E53] px-4 py-4 text-center text-white">
+          <HeaderArtwork variant="tiles" compact className="right-4 top-1" />
+          <h1 className="relative z-10 text-base font-bold">Pengaduan Terkirim</h1>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <div className="w-40 h-40 rounded-2xl overflow-hidden mb-4 flex items-center justify-center bg-emerald-50/40 p-3">
@@ -167,7 +169,9 @@ export default function BuatPengaduanPage() {
 
   return (
     <div className="flex-1 flex flex-col bg-[#F8FAFC]">
-      <div className="bg-[#122E53] text-white px-4 pt-4 pb-5 rounded-b-[20px]">
+      <div className="relative isolate overflow-hidden rounded-b-[20px] bg-[#122E53] px-4 pb-5 pt-4 text-white">
+        <HeaderArtwork variant="steps" compact className="right-4 top-2" />
+        <div className="relative z-10">
         <div className="flex items-center gap-2.5">
           <Link
             href="/aspirasi"
@@ -182,6 +186,7 @@ export default function BuatPengaduanPage() {
             <p className="text-[11px] text-blue-100/80">
               Langkah {step} dari 2
             </p>
+            </div>
           </div>
         </div>
       </div>

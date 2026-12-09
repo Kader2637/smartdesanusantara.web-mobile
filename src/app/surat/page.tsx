@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 const CAT_STYLES: Record<string, { bg: string; icon: any }> = {
   SPRT: { bg: "bg-[#1E4E8C]", icon: FileText },
@@ -76,7 +77,9 @@ export default function SuratOnlinePage() {
   return (
     <div className="flex-1 flex flex-col bg-[#F8FAFC]">
       {/* Navy Header */}
-      <div className="bg-[#122E53] text-white px-4 pt-4 pb-5 rounded-b-[24px]">
+      <div className="relative isolate overflow-hidden rounded-b-[24px] bg-[#122E53] px-4 pb-5 pt-4 text-white">
+        <HeaderArtwork variant="ledger" compact className="right-4 top-2" />
+        <div className="relative z-10">
         <div className="flex items-center gap-2.5 mb-3">
           <Link
             href="/"
@@ -85,6 +88,7 @@ export default function SuratOnlinePage() {
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <h1 className="text-base font-bold">Surat Online</h1>
+          </div>
         </div>
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

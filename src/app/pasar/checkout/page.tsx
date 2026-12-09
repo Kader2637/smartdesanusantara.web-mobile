@@ -19,6 +19,7 @@ import {
 import { useCartStore, useToastStore } from "@/store/cart-store";
 import { formatRupiah } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 type PaymentMethod = "cod" | "bank_transfer" | "ewallet";
 
@@ -204,26 +205,29 @@ export default function CheckoutPage() {
 
     return (
       <div className="flex min-h-full flex-col bg-[#F6F8FC] px-4 pb-5 pt-6">
-        <div className="rounded-[26px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] p-5 text-white shadow-[0_12px_30px_rgba(16,42,76,0.18)]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
-            {isOnlinePayment ? (
-              <Clock3 className="h-7 w-7" />
-            ) : (
-              <CheckCircle2 className="h-7 w-7" />
-            )}
+        <div className="relative isolate overflow-hidden rounded-[26px] bg-[#102A4C] p-5 text-white">
+          <HeaderArtwork variant="route" className="right-5 top-5" />
+          <div className="relative z-10">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+              {isOnlinePayment ? (
+                <Clock3 className="h-7 w-7" />
+              ) : (
+                <CheckCircle2 className="h-7 w-7" />
+              )}
+            </div>
+            <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
+              {isOnlinePayment ? "Menunggu pembayaran" : "Pesanan tercatat"}
+            </p>
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight">
+              {isOnlinePayment ? "Selesaikan pembayaran" : "Pesanan dibuat"}
+            </h1>
+            <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
+              Nomor pesanan{" "}
+              <span className="font-bold text-white">
+                {orderResult.orderNumber}
+              </span>
+            </p>
           </div>
-          <p className="mt-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
-            {isOnlinePayment ? "Menunggu pembayaran" : "Pesanan tercatat"}
-          </p>
-          <h1 className="mt-1 text-xl font-extrabold tracking-tight">
-            {isOnlinePayment ? "Selesaikan pembayaran" : "Pesanan dibuat"}
-          </h1>
-          <p className="mt-2 text-[11px] leading-relaxed text-blue-50/80">
-            Nomor pesanan{" "}
-            <span className="font-bold text-white">
-              {orderResult.orderNumber}
-            </span>
-          </p>
         </div>
 
         {isOnlinePayment ? (
@@ -333,7 +337,9 @@ export default function CheckoutPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F6F8FC]">
-      <header className="sticky top-0 z-20 rounded-b-[26px] bg-gradient-to-br from-[#102A4C] via-[#17436A] to-[#1C6076] px-4 py-4 text-white shadow-[0_12px_30px_rgba(16,42,76,0.16)]">
+      <header className="sticky top-0 z-20 isolate overflow-hidden rounded-b-[26px] bg-[#102A4C] px-4 py-4 text-white">
+        <HeaderArtwork variant="bars" className="right-5 top-4" />
+        <div className="relative z-10">
         <div className="flex items-center gap-3">
         <Link
           href="/pasar/keranjang"
@@ -352,6 +358,7 @@ export default function CheckoutPage() {
           <p className="mt-1 text-[10px] text-blue-50/80">
             Pilih metode yang paling nyaman untukmu
           </p>
+        </div>
         </div>
         </div>
       </header>

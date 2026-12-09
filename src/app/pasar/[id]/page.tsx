@@ -137,7 +137,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F6F8FC]">
-      <div className="relative h-[300px] shrink-0 overflow-hidden bg-gradient-to-br from-[#DCEAF7] to-[#B7D5E5]">
+      <div className="relative h-[348px] shrink-0 overflow-hidden bg-gradient-to-br from-[#DCEAF7] to-[#B7D5E5]">
         <img
           src={mainImage}
           alt={product.name}
@@ -147,7 +147,7 @@ export default function ProductDetailPage() {
         <Link
           aria-label="Kembali ke Pasar Desa"
           href="/pasar"
-          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/40 bg-white/85 text-[#17436A] shadow-lg backdrop-blur transition hover:bg-white"
+          className="absolute left-4 top-[calc(env(safe-area-inset-top)+0.75rem)] flex h-10 w-10 items-center justify-center rounded-2xl border border-white/40 bg-white/85 text-[#17436A] shadow-lg backdrop-blur transition hover:bg-white md:top-16"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>

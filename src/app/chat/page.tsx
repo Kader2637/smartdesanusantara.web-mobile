@@ -13,6 +13,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils";
 import { useToastStore } from "@/store/cart-store";
+import { HeaderArtwork } from "@/components/HeaderArtwork";
 
 interface ChatMessage {
   id: string;
@@ -235,21 +236,30 @@ export default function ChatAdminPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#F4F7FB]">
-      <header className="shrink-0 rounded-b-[24px] bg-[#122E53] px-5 pb-5 pt-4 text-white shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
-            <MessageCircle className="h-6 w-6" />
+      <header className="relative isolate shrink-0 overflow-hidden rounded-b-[24px] bg-[#122E53] px-5 pb-5 pt-4 text-white">
+        <HeaderArtwork variant="messages" className="right-5 top-4" />
+        <div className="relative z-10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+              <MessageCircle className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-base font-bold">
+                Chat Admin Desa
+              </h1>
+              <p className="mt-0.5 text-[11px] text-blue-100/80">
+                Layanan konsultasi warga
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-base font-bold">Chat Admin Desa</h1>
-            <p className="mt-0.5 text-[11px] text-blue-100/80">
-              Layanan konsultasi warga
-            </p>
+          <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/10 px-3.5 py-3 text-[10px] leading-relaxed text-blue-50">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#78C7B5]/20 text-[#B9EBDD]">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <span>
+              Pesan Anda akan diteruskan ke perangkat desa.
+            </span>
           </div>
-        </div>
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-[10px] text-blue-50">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-          Pesan Anda akan diteruskan ke perangkat desa
         </div>
       </header>
 
@@ -261,7 +271,7 @@ export default function ChatAdminPage() {
           </div>
         ) : chatError ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
               <MessageCircle className="h-7 w-7" />
             </div>
             <p className="mt-4 max-w-xs text-sm font-semibold text-slate-800">
@@ -289,17 +299,24 @@ export default function ChatAdminPage() {
             )}
           </div>
         ) : messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-50 to-indigo-100 text-[#1E4E8C] shadow-sm ring-1 ring-white">
-              <MessageCircle className="h-7 w-7" />
+          <div className="mx-auto flex h-full w-full max-w-[380px] flex-col justify-center px-1 py-4">
+            <div className="relative overflow-hidden rounded-[26px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_30px_rgba(15,35,60,0.07)]">
+              <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#78C7B5]" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EAF4F2] text-[#17436A]">
+                  <MessageCircle className="h-7 w-7" />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold text-slate-900">
+                    Mulai percakapan
+                  </h2>
+                </div>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-slate-600">
+                Tanyakan seputar surat, pasar desa, atau layanan lainnya.
+                Admin desa akan membalas melalui percakapan ini.
+              </p>
             </div>
-            <p className="mt-4 text-sm font-bold text-slate-800">
-              Mulai percakapan
-            </p>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
-              Tanyakan seputar surat, pasar desa, atau layanan lainnya. Admin
-              desa akan membalas melalui percakapan ini.
-            </p>
           </div>
         ) : (
           <div className="space-y-4">
