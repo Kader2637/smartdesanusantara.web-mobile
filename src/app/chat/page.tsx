@@ -273,9 +273,7 @@ export default function ChatAdminPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#F4F7FB]">
-      <header className="relative isolate shrink-0 overflow-hidden bg-gradient-to-br from-[#102A4C] via-[#153B63] to-[#1B5270] px-5 pb-5 pt-4 text-white">
-        <div aria-hidden="true" className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-[#78C7B5]/10 blur-2xl" />
-        <div aria-hidden="true" className="absolute -bottom-12 right-20 h-28 w-28 rounded-full border border-white/[0.07]" />
+      <header className="relative isolate shrink-0 overflow-hidden bg-[#102A4C] px-5 pb-5 pt-4 text-white">
         <div className="relative z-10">
           <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#A6D8D0]">
             Pusat bantuan warga
@@ -450,7 +448,7 @@ export default function ChatAdminPage() {
 
       <form
         onSubmit={handleSend}
-        className="shrink-0 border-t border-slate-200/70 bg-white px-4 pb-3 pt-2.5 shadow-[0_-8px_24px_rgba(15,35,60,0.04)]"
+        className="shrink-0 border-t border-slate-200/70 bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_rgba(15,35,60,0.04)]"
       >
         <div className="mx-auto mb-2 flex max-w-[380px] items-center gap-1.5 px-1 text-[9px] text-slate-400">
           <ShieldCheck className="h-3 w-3 text-[#4A9A82]" />

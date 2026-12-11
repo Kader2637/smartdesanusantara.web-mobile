@@ -30,7 +30,7 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
     ? "bg-transparent text-slate-900"
     : isProductDetail
     ? "bg-transparent text-white"
-    : isHomeGradient || isMarketGradient
+    : isHomeGradient || isMarketGradient || pathname.startsWith("/chat")
     ? "bg-[#102A4C] text-white"
     : "bg-[#122E53] text-white";
   const statusBackgroundStyle = isLogin
@@ -46,10 +46,6 @@ export function IPhoneFrame({ children }: { children: React.ReactNode }) {
       {/* Desktop iPhone 15/16 Pro Frame */}
       <div className="relative w-full min-h-dvh md:min-h-0 md:w-[412px] md:h-[866px] md:bg-[#161618] md:p-[11px] md:rounded-[54px] md:shadow-[0_35px_80px_-15px_rgba(18,46,83,0.4),0_0_0_2px_#3a3a3f]">
         {/* Side Hardware Buttons (Desktop only) */}
-        <div className="hidden md:block absolute -left-[3px] top-[120px] w-[3px] h-[28px] bg-[#2c2c2e] rounded-l-sm" />
-        <div className="hidden md:block absolute -left-[3px] top-[170px] w-[3px] h-[52px] bg-[#2c2c2e] rounded-l-sm" />
-        <div className="hidden md:block absolute -left-[3px] top-[234px] w-[3px] h-[52px] bg-[#2c2c2e] rounded-l-sm" />
-        <div className="hidden md:block absolute -right-[3px] top-[190px] w-[3px] h-[76px] bg-[#2c2c2e] rounded-r-sm" />
 
         {/* Screen Container */}
         <div className="w-full h-dvh md:min-h-0 md:h-full bg-[#F8FAFC] md:bg-[#161618] md:rounded-[43px] overflow-hidden relative flex flex-col">

@@ -19,8 +19,6 @@ import {
 import { useCartStore } from "@/store/cart-store";
 import { formatRupiah } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import { HeaderArtwork } from "@/components/HeaderArtwork";
-
 export default function KeranjangPage() {
   const router = useRouter();
   const { items, updateQuantity, removeItem, subtotal } = useCartStore();
@@ -66,31 +64,28 @@ export default function KeranjangPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F6F8FC]">
-      <header className="sticky top-0 z-20 isolate overflow-hidden rounded-b-[26px] bg-[#102A4C] px-4 pb-5 pt-4 text-white">
-        <HeaderArtwork variant="steps" className="right-5 top-5" />
-        <div className="relative z-10">
+      <header className="relative isolate min-h-[92px] overflow-hidden rounded-b-[26px] bg-[#102A4C] px-4 pb-4 pt-4 text-white">
+        <div className="relative z-10 flex items-center gap-3">
           <Link
             href="/pasar"
             aria-label="Kembali ke Pasar Desa"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition hover:bg-white/15"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="mt-3 flex items-end justify-between">
-            <div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
-                Pesananmu
-              </p>
-              <h1 className="mt-0.5 text-xl font-extrabold tracking-tight">
-                Keranjang Belanja
-              </h1>
-            </div>
-            {items.length > 0 && (
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/90">
-                {items.reduce((count, item) => count + item.quantity, 0)} barang
-              </span>
-            )}
+          <div className="min-w-0 flex-1">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-100/75">
+              Pesananmu
+            </p>
+            <h1 className="mt-0.5 truncate text-lg font-extrabold tracking-tight">
+              Keranjang Belanja
+            </h1>
           </div>
+          {items.length > 0 && (
+            <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2.5 py-1.5 text-[9px] font-semibold text-white/90">
+              {items.reduce((count, item) => count + item.quantity, 0)} barang
+            </span>
+          )}
         </div>
       </header>
 

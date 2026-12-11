@@ -337,8 +337,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F6F8FC]">
-      <header className="sticky top-0 z-20 isolate overflow-hidden rounded-b-[26px] bg-[#102A4C] px-4 py-4 text-white">
-        <HeaderArtwork variant="bars" className="right-5 top-4" />
+      <header className="relative isolate min-h-[92px] overflow-hidden rounded-b-[26px] bg-[#102A4C] px-4 py-4 text-white">
         <div className="relative z-10">
         <div className="flex items-center gap-3">
         <Link
