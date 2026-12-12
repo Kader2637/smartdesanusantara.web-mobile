@@ -19,6 +19,7 @@ import type { LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime, formatRupiah } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 interface OrderItem {
   id: string;
@@ -98,6 +99,12 @@ export default function RiwayatPesananPage() {
   const [orders, setOrders] = useState<OrderHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const realtimeRevision = useRealtimeRevision(
+    "orders",
+    "order_items",
+    "payments",
+    "seller_stores"
+  );
 
   useEffect(() => {
     const load = async () => {
@@ -130,7 +137,7 @@ export default function RiwayatPesananPage() {
     };
 
     load();
-  }, []);
+  }, [realtimeRevision]);
 
   const activeOrders = orders.filter(
     (order) => !["completed", "delivered", "cancelled", "rejected"].includes(order.order_status)

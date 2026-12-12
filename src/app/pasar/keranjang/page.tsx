@@ -19,6 +19,7 @@ import {
 import { useCartStore } from "@/store/cart-store";
 import { formatRupiah } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 export default function KeranjangPage() {
   const router = useRouter();
   const { items, updateQuantity, removeItem, subtotal } = useCartStore();
@@ -26,6 +27,7 @@ export default function KeranjangPage() {
     "courier"
   );
   const [address, setAddress] = useState("Jl. Melati RT 03 RW 02, Desa Nusantara");
+  const realtimeRevision = useRealtimeRevision("profiles");
 
   useEffect(() => {
     const loadProfileAddress = async () => {
@@ -49,7 +51,7 @@ export default function KeranjangPage() {
       }
     };
     loadProfileAddress();
-  }, []);
+  }, [realtimeRevision]);
 
   const shippingCost = deliveryMethod === "courier" && items.length > 0 ? 5000 : 0;
   const total = subtotal() + shippingCost;

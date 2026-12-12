@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
 import { useToastStore } from "@/store/cart-store";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 interface TrackedLetter {
   registration_number: string;
@@ -53,6 +54,8 @@ function LacakSuratContent() {
   const searchParams = useSearchParams();
   const initialReg = searchParams.get("reg") || "";
   const showToast = useToastStore((s) => s.showToast);
+  const realtimeRevision = useRealtimeRevision("letters", "letter_categories");
+  const lastSearchedRegistration = useRef("");
 
   const [query, setQuery] = useState(initialReg);
   const [letter, setLetter] = useState<TrackedLetter | null>(null);
@@ -60,15 +63,17 @@ function LacakSuratContent() {
   const [notFound, setNotFound] = useState(false);
   const [lookupError, setLookupError] = useState("");
 
-  const searchLetter = async (reg: string) => {
+  const searchLetter = useCallback(async (reg: string) => {
     const normalizedReg = reg.trim().toUpperCase();
     if (!normalizedReg) {
+      lastSearchedRegistration.current = "";
       setLetter(null);
       setNotFound(false);
       setLookupError("Masukkan nomor registrasi untuk mulai melacak.");
       return;
     }
 
+    lastSearchedRegistration.current = normalizedReg;
     setQuery(normalizedReg);
     setLoading(true);
     setNotFound(false);
@@ -95,13 +100,12 @@ function LacakSuratContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (initialReg) {
-      searchLetter(initialReg);
-    }
-  }, [initialReg]);
+    const registration = lastSearchedRegistration.current || initialReg;
+    if (registration) searchLetter(registration);
+  }, [initialReg, realtimeRevision, searchLetter]);
 
   const statusOrder = [
     "menunggu",
@@ -286,6 +290,7 @@ function LacakSuratContent() {
               type="text"
               value={query}
               onChange={(e) => {
+                lastSearchedRegistration.current = "";
                 setQuery(e.target.value);
                 setNotFound(false);
                 setLookupError("");

@@ -4,6 +4,7 @@ import "./globals.css";
 import { IPhoneFrame } from "@/components/IPhoneFrame";
 import { BottomNav } from "@/components/BottomNav";
 import { ToastContainer } from "@/components/Toast";
+import { RealtimeProvider } from "@/components/RealtimeProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -25,13 +26,15 @@ export default function RootLayout({
   return (
     <html lang="id" className={inter.variable}>
       <body className="antialiased">
-        <IPhoneFrame>
-          <ToastContainer />
-          <main className="min-h-0 flex-1 flex flex-col overflow-y-auto overflow-x-hidden no-scrollbar">
-            {children}
-          </main>
-          <BottomNav />
-        </IPhoneFrame>
+        <RealtimeProvider>
+          <IPhoneFrame>
+            <ToastContainer />
+            <main className="min-h-0 flex-1 flex flex-col overflow-y-auto overflow-x-hidden no-scrollbar">
+              {children}
+            </main>
+            <BottomNav />
+          </IPhoneFrame>
+        </RealtimeProvider>
       </body>
     </html>
   );

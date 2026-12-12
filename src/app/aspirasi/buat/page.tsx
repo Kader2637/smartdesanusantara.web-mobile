@@ -14,6 +14,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 export default function BuatPengaduanPage() {
   const showToast = useToastStore((s) => s.showToast);
@@ -27,6 +28,7 @@ export default function BuatPengaduanPage() {
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [ticketNumber, setTicketNumber] = useState("");
+  const realtimeRevision = useRealtimeRevision("aspiration_categories");
 
   useEffect(() => {
     const loadCats = async () => {
@@ -37,11 +39,15 @@ export default function BuatPengaduanPage() {
         .eq("is_active", true);
       if (data && data.length > 0) {
         setCategories(data);
-        setCategoryId(data[0].id);
+        setCategoryId((current) =>
+          data.some((category) => category.id === current)
+            ? current
+            : data[0].id
+        );
       }
     };
     loadCats();
-  }, []);
+  }, [realtimeRevision]);
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();

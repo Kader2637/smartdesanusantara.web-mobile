@@ -15,6 +15,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { formatDate, formatRupiah } from "@/lib/utils";
 import { useCartStore, useToastStore } from "@/store/cart-store";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +29,14 @@ export default function ProductDetailPage() {
 
   const addItem = useCartStore((s) => s.addItem);
   const showToast = useToastStore((s) => s.showToast);
+  const realtimeRevision = useRealtimeRevision(
+    "products",
+    "seller_stores",
+    "product_categories",
+    "product_images",
+    "product_reviews",
+    "profiles"
+  );
 
   const loadProduct = async () => {
     const supabase = createClient();
@@ -52,7 +61,7 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     loadProduct();
-  }, [id]);
+  }, [id, realtimeRevision]);
 
   const handleAddToCart = () => {
     if (!product) return;

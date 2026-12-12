@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -15,11 +15,14 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 function AjukanSuratContent() {
   const searchParams = useSearchParams();
   const initialCat = searchParams.get("category") || "";
   const showToast = useToastStore((s) => s.showToast);
+  const categoryRevision = useRealtimeRevision("letter_categories");
+  const lastCategoryRevision = useRef(categoryRevision);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [categories, setCategories] = useState<any[]>([]);
@@ -71,6 +74,34 @@ function AjukanSuratContent() {
     };
     loadInitial();
   }, [initialCat]);
+
+  useEffect(() => {
+    if (lastCategoryRevision.current === categoryRevision) return;
+    lastCategoryRevision.current = categoryRevision;
+
+    const refreshCategories = async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("letter_categories")
+        .select("*")
+        .eq("is_active", true)
+        .order("name");
+      if (error) {
+        showToast("Gagal memperbarui kategori surat.", "error");
+        return;
+      }
+
+      const updatedCategories = data ?? [];
+      setCategories(updatedCategories);
+      setCategoryId((current) =>
+        updatedCategories.some((category) => category.id === current)
+          ? current
+          : updatedCategories[0]?.id ?? ""
+      );
+    };
+
+    void refreshCategories();
+  }, [categoryRevision, showToast]);
 
   const selectedCatName =
     categories.find((c) => c.id === categoryId)?.name || "Surat Online";

@@ -8,12 +8,18 @@ import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { useToastStore } from "@/store/cart-store";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 export default function DetailBeritaPage() {
   const { id } = useParams<{ id: string }>();
   const showToast = useToastStore((s) => s.showToast);
   const [article, setArticle] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision(
+    "news",
+    "news_categories",
+    "profiles"
+  );
 
   useEffect(() => {
     const load = async () => {
@@ -27,7 +33,7 @@ export default function DetailBeritaPage() {
       setLoading(false);
     };
     load();
-  }, [id]);
+  }, [id, realtimeRevision]);
 
   const handleShare = async () => {
     const url = window.location.href;

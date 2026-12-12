@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 const CAT_STYLES: Record<string, { bg: string; icon: any }> = {
   SPRT: { bg: "bg-[#1E4E8C]", icon: FileText },
@@ -30,6 +31,7 @@ export default function SuratOnlinePage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision("letters", "letter_categories");
 
   useEffect(() => {
     const loadData = async () => {
@@ -58,7 +60,7 @@ export default function SuratOnlinePage() {
       setLoading(false);
     };
     loadData();
-  }, []);
+  }, [realtimeRevision]);
 
   const filteredLetters = letters.filter((l) => {
     const matchStatus =

@@ -15,6 +15,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { formatRupiah } from "@/lib/utils";
 import { useCartStore, useToastStore } from "@/store/cart-store";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 interface Product {
   id: string;
@@ -49,6 +50,12 @@ export default function PasarDesaPage() {
   const [selectedCat, setSelectedCat] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision(
+    "products",
+    "product_categories",
+    "seller_stores",
+    "product_images"
+  );
 
   const addItem = useCartStore((s) => s.addItem);
   const cartItems = useCartStore((s) => s.items);
@@ -87,7 +94,7 @@ export default function PasarDesaPage() {
       setLoading(false);
     };
     loadData();
-  }, []);
+  }, [realtimeRevision]);
 
   const filtered = products.filter((p) => {
     const matchCat = selectedCat === "all" || p.category_id === selectedCat;

@@ -6,6 +6,7 @@ import { ArrowLeft, Search, Newspaper } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 export default function KabarDesaPage() {
   const [news, setNews] = useState<any[]>([]);
@@ -13,6 +14,7 @@ export default function KabarDesaPage() {
   const [selectedCat, setSelectedCat] = useState("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision("news", "news_categories");
 
   useEffect(() => {
     const load = async () => {
@@ -31,7 +33,7 @@ export default function KabarDesaPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [realtimeRevision]);
 
   const filtered = news.filter((n) => {
     const matchCat = selectedCat === "all" || n.category_id === selectedCat;

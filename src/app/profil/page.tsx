@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useToastStore } from "@/store/cart-store";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 interface ProfileData {
   id: string;
@@ -33,6 +34,7 @@ interface ProfileData {
 export default function ProfilPage() {
   const router = useRouter();
   const showToast = useToastStore((s) => s.showToast);
+  const realtimeRevision = useRealtimeRevision("profiles");
 
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [editing, setEditing] = useState(false);
@@ -47,6 +49,7 @@ export default function ProfilPage() {
   });
 
   useEffect(() => {
+    if (editing) return;
     const load = async () => {
       const supabase = createClient();
       const {
@@ -72,7 +75,7 @@ export default function ProfilPage() {
       }
     };
     load();
-  }, []);
+  }, [editing, realtimeRevision]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

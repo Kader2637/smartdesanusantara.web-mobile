@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate, formatRupiah } from "@/lib/utils";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 interface ActivityItem {
   id: string;
@@ -45,6 +46,16 @@ export default function BerandaPage() {
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [emergencyPhone, setEmergencyPhone] = useState("112");
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision(
+    "profiles",
+    "banners",
+    "letters",
+    "letter_categories",
+    "orders",
+    "aspirations",
+    "notifications",
+    "village_settings"
+  );
 
   useEffect(() => {
     const loadHome = async () => {
@@ -141,7 +152,7 @@ export default function BerandaPage() {
       setLoading(false);
     };
     loadHome();
-  }, []);
+  }, [realtimeRevision]);
 
   const firstName = profile?.full_name?.split(" ")[0] || "Warga";
 

@@ -6,6 +6,7 @@ import { ArrowLeft, Search, Plus, MapPin, MessageSquare } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDate } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useRealtimeRevision } from "@/components/RealtimeProvider";
 
 export default function AspirasiPage() {
   const [aspirations, setAspirations] = useState<any[]>([]);
@@ -13,6 +14,12 @@ export default function AspirasiPage() {
   const [tab, setTab] = useState<"all" | "mine">("all");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const realtimeRevision = useRealtimeRevision(
+    "aspirations",
+    "aspiration_categories",
+    "aspiration_attachments",
+    "aspiration_responses"
+  );
 
   useEffect(() => {
     const load = async () => {
@@ -33,7 +40,7 @@ export default function AspirasiPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [realtimeRevision]);
 
   const filtered = aspirations.filter((a) => {
     const matchTab = tab === "all" || a.user_id === userId;
