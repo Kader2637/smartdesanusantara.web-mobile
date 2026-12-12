@@ -32,6 +32,11 @@ function AjukanSuratContent() {
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [regNumber, setRegNumber] = useState("");
+  const [pendingLetter, setPendingLetter] = useState<{
+    id: string;
+    registration_number: string;
+  } | null>(null);
+  const [submissionError, setSubmissionError] = useState("");
 
   useEffect(() => {
     const loadInitial = async () => {
@@ -81,68 +86,92 @@ function AjukanSuratContent() {
 
   const handleSubmit = async () => {
     setSubmitting(true);
+    setSubmissionError("");
     try {
       const supabase = createClient();
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
+      if (userError) throw userError;
       if (!user) {
-        showToast("Silakan login ulang", "error");
-        setSubmitting(false);
-        return;
+        throw new Error("Silakan login ulang sebelum mengirim pengajuan.");
       }
 
-      const generatedReg = `SR-${new Date().getFullYear()}-${Math.floor(
-        1000 + Math.random() * 9000
-      )}`;
+      let fileExtension = "";
+      if (file) {
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Ukuran lampiran melebihi batas 5MB.");
+        }
+        const ext = file.name.split(".").pop()?.toLowerCase();
+        if (!ext || !["jpg", "jpeg", "png", "pdf"].includes(ext)) {
+          throw new Error("Format lampiran harus JPG, PNG, atau PDF.");
+        }
+        fileExtension = ext;
+      }
 
-      const { data: letter, error } = await supabase
-        .from("letters")
-        .insert({
-          registration_number: generatedReg,
-          user_id: user.id,
-          category_id: categoryId,
-          applicant_name: fullName.trim(),
-          applicant_nik: nik.trim(),
-          applicant_phone: phone.trim(),
-          applicant_address: address.trim(),
-          purpose: purpose.trim(),
-          status: "menunggu",
-        })
-        .select("id, registration_number")
-        .single();
+      let letter = pendingLetter;
+      if (!letter) {
+        const generatedReg = `SR-${new Date().getFullYear()}-${Math.floor(
+          1000 + Math.random() * 9000
+        )}`;
+        const { data, error } = await supabase
+          .from("letters")
+          .insert({
+            registration_number: generatedReg,
+            user_id: user.id,
+            category_id: categoryId,
+            applicant_name: fullName.trim(),
+            applicant_nik: nik.trim(),
+            applicant_phone: phone.trim(),
+            applicant_address: address.trim(),
+            purpose: purpose.trim(),
+            status: "menunggu",
+          })
+          .select("id, registration_number")
+          .single();
 
-      if (error || !letter) {
-        showToast(error?.message || "Gagal mengirim pengajuan", "error");
-        setSubmitting(false);
-        return;
+        if (error || !data) {
+          throw new Error(error?.message || "Gagal membuat pengajuan surat.");
+        }
+        letter = data;
+        setPendingLetter(letter);
       }
 
       if (file) {
-        const ext = file.name.split(".").pop() || "jpg";
-        const filePath = `${user.id}/${letter.id}.${ext}`;
+        const filePath = `${user.id}/${letter.id}.${fileExtension}`;
         const { error: uploadErr } = await supabase.storage
           .from("letters")
           .upload(filePath, file, { upsert: true });
 
-        if (!uploadErr) {
-          const { data: urlData } = supabase.storage
-            .from("letters")
-            .getPublicUrl(filePath);
-          await supabase.from("letter_documents").insert({
+        if (uploadErr) {
+          throw new Error(`Unggah lampiran gagal: ${uploadErr.message}`);
+        }
+
+        const { error: documentErr } = await supabase
+          .from("letter_documents")
+          .insert({
             letter_id: letter.id,
             document_name: file.name,
-            file_url: urlData.publicUrl,
+            file_path: filePath,
+            file_url: null,
             file_type: file.type,
           });
+        if (documentErr) {
+          throw new Error(
+            `Lampiran tersimpan tetapi pencatatan gagal: ${documentErr.message}`
+          );
         }
       }
 
       setRegNumber(letter.registration_number);
       setStep(3);
       showToast("Pengajuan surat berhasil dikirim!", "success");
-    } catch {
-      showToast("Terjadi kesalahan sistem", "error");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Terjadi kesalahan sistem.";
+      setSubmissionError(message);
+      showToast(message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -333,6 +362,17 @@ function AjukanSuratContent() {
                 </p>
               )}
             </div>
+
+            {submissionError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+              >
+                {submissionError}
+                {pendingLetter &&
+                  " Pengajuan belum dinyatakan berhasil; silakan coba kirim lagi."}
+              </p>
+            )}
 
             <div className="bg-[#F1F5F9] border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
               <h3 className="font-bold text-slate-900 mb-1">Konfirmasi Data</h3>

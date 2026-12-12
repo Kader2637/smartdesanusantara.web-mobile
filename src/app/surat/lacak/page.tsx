@@ -20,6 +20,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils";
 import { HeaderArtwork } from "@/components/HeaderArtwork";
+import { useToastStore } from "@/store/cart-store";
 
 interface TrackedLetter {
   registration_number: string;
@@ -36,9 +37,22 @@ interface TrackedLetter {
   letter_categories: { name: string } | null;
 }
 
+const escapeHtml = (value: unknown) =>
+  String(value ?? "-").replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+
 function LacakSuratContent() {
   const searchParams = useSearchParams();
   const initialReg = searchParams.get("reg") || "";
+  const showToast = useToastStore((s) => s.showToast);
 
   const [query, setQuery] = useState(initialReg);
   const [letter, setLetter] = useState<TrackedLetter | null>(null);
@@ -156,33 +170,71 @@ function LacakSuratContent() {
       return;
     }
     const w = window.open("", "_blank");
-    if (w) {
-      w.document.write(`
-        <html><head><title>Surat Resmi - ${letter.registration_number}</title></head>
-        <body style="font-family: Arial, sans-serif; padding: 40px; max-width: 700px; margin: auto;">
-          <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 16px; margin-bottom: 24px;">
-            <h2 style="margin:0;">PEMERINTAH DESA NUSANTARA</h2>
-            <p style="margin:4px 0; font-size: 13px;">Jl. Raya Balai Desa No. 01, Kecamatan Nusantara</p>
-          </div>
-          <h3 style="text-align: center; text-decoration: underline;">${letter.letter_categories?.name || "SURAT KETERANGAN"}</h3>
-          <p style="text-align: center; font-size: 13px;">Nomor: ${letter.letter_number || letter.registration_number}</p>
-          <p style="margin-top: 24px;">Yang bertanda tangan di bawah ini Kepala Desa Nusantara menerangkan bahwa:</p>
-          <table style="margin: 16px 0; font-size: 14px;">
-            <tr><td style="width: 140px;">Nama</td><td>: <b>${letter.applicant_name}</b></td></tr>
-            <tr><td>NIK</td><td>: ${letter.applicant_nik}</td></tr>
-            <tr><td>Alamat</td><td>: ${letter.applicant_address || "-"}</td></tr>
-            <tr><td>Keperluan</td><td>: ${letter.purpose}</td></tr>
-          </table>
-          <p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-          <div style="margin-top: 48px; text-align: right;">
-            <p>Desa Nusantara, ${new Date().toLocaleDateString("id-ID")}</p>
-            <p style="margin-top: 56px; font-weight: bold;">H. Ahmad Suryadi, S.Sos</p>
-          </div>
-          <script>window.print();</script>
-        </body></html>
-      `);
-      w.document.close();
+    if (!w) {
+      showToast("Izinkan pop-up untuk mencetak surat.", "error");
+      return;
     }
+    const date = new Intl.DateTimeFormat("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    }).format(new Date());
+    w.document.write(`
+      <!doctype html>
+      <html lang="id">
+        <head>
+          <meta charset="utf-8">
+          <title>DEMO - ${escapeHtml(letter.registration_number)}</title>
+          <style>
+            @page { size: A4; margin: 22mm 24mm 22mm; }
+            * { box-sizing: border-box; }
+            body { color: #111; font: 12pt/1.65 "Times New Roman", serif; margin: 0; }
+            .demo { border: 2px solid #9a3412; color: #9a3412; font: bold 10pt/1.4 Arial, sans-serif; letter-spacing: .08em; padding: 8px; text-align: center; }
+            .letterhead { border-bottom: 4px double #111; margin: 12px 0 24px; padding: 0 0 12px; text-align: center; }
+            .letterhead h1 { font: bold 15pt/1.3 Arial, sans-serif; margin: 0; }
+            .letterhead h2 { font: bold 13pt/1.3 Arial, sans-serif; margin: 4px 0; }
+            .letterhead p { font: 10pt/1.4 Arial, sans-serif; margin: 2px 0; }
+            .title { margin: 0; text-align: center; text-decoration: underline; text-transform: uppercase; }
+            .number { margin: 2px 0 28px; text-align: center; }
+            .body-copy { margin: 0 0 14px; text-align: justify; }
+            table { border-collapse: collapse; margin: 14px 0 18px; width: 100%; }
+            td { padding: 2px 0; vertical-align: top; }
+            td:first-child { width: 34%; }
+            .signing { margin: 30px 0 0 auto; text-align: center; width: 42%; }
+            .signature-demo { border: 1px dashed #9a3412; margin: 10px auto 6px; padding: 4px; width: 220px; }
+            .signature-demo img { display: block; filter: grayscale(1); height: 100px; margin: auto; object-fit: contain; opacity: .7; width: 200px; }
+            @media print { .demo, .signature-demo { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+          </style>
+        </head>
+        <body>
+          <div class="demo">DOKUMEN DEMO — SIMULASI — BUKAN TANDA TANGAN RESMI</div>
+          <header class="letterhead">
+            <h1>PEMERINTAH KABUPATEN NUSANTARA</h1>
+            <h2>PEMERINTAH DESA NUSANTARA</h2>
+            <p>Jl. Raya Balai Desa No. 01, Desa Nusantara</p>
+          </header>
+          <h1 class="title">${escapeHtml(letter.letter_categories?.name || "Surat Keterangan")}</h1>
+          <p class="number">Nomor: ${escapeHtml(letter.letter_number || letter.registration_number)}</p>
+          <p class="body-copy">Data pemohon pada simulasi surat ini adalah sebagai berikut:</p>
+          <table>
+            <tr><td>Nama Lengkap</td><td>: <strong>${escapeHtml(letter.applicant_name)}</strong></td></tr>
+            <tr><td>NIK</td><td>: ${escapeHtml(letter.applicant_nik)}</td></tr>
+            <tr><td>Alamat</td><td>: ${escapeHtml(letter.applicant_address)}</td></tr>
+            <tr><td>Keperluan</td><td>: ${escapeHtml(letter.purpose)}</td></tr>
+          </table>
+          <p class="body-copy">Tampilan ini hanya contoh untuk keperluan simulasi dan tidak berlaku sebagai surat resmi.</p>
+          <div class="signing">
+            <p>Desa Nusantara, ${escapeHtml(date)}</p>
+            <div class="signature-demo">
+              <img src="${window.location.origin}/images/ttd.png" alt="Gambar dummy untuk simulasi, bukan tanda tangan resmi">
+            </div>
+          </div>
+          <script>window.addEventListener("load", () => window.print(), { once: true });</script>
+        </body>
+      </html>
+    `);
+    w.document.close();
   };
 
   return (
@@ -452,7 +504,7 @@ function LacakSuratContent() {
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <FileDown className="w-4 h-4" />
-                Download Surat Resmi
+                {letter.result_file_url ? "Buka Surat Selesai" : "Cetak Dokumen DEMO"}
               </button>
             )}
 
